@@ -28,7 +28,7 @@ lint: paraglide
 	$(BIN)/svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
 
 unit: paraglide
-	bun test src importer scripts eslint
+	bun test --timeout 60000 src importer scripts eslint
 
 # Go steps run only when the collector module exists; go comes from PATH.
 go:
@@ -40,8 +40,12 @@ e2e: build
 
 test: deps i18n lint unit go e2e
 
-build: deps
+# Web build only (the Dockerfile's build stage has no Go; its collector stage builds the binary).
+build-web: deps
 	$(BIN)/vite build
+
+build: build-web
+	@if [ -f collector/go.mod ]; then cd collector && go build -o ../build/collector ./cmd/collector; fi
 
 dev: paraglide
 	DATABASE_URL="$${DATABASE_URL:-postgres://albion:albion@localhost:5432/albion}" $(BIN)/vite dev

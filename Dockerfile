@@ -8,7 +8,15 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN make build && npm prune --omit=dev --no-audit --no-fund
+RUN make build-web && npm prune --omit=dev --no-audit --no-fund
+
+# --- collector: the Go price collector (static binary)
+FROM golang:1.27-bookworm AS collector
+WORKDIR /src/collector
+COPY collector/go.mod collector/go.sum ./
+RUN go mod download
+COPY collector ./
+RUN CGO_ENABLED=0 go build -o /out/collector ./cmd/collector
 
 # --- bun: only its binary is copied into the runtime stage
 FROM oven/bun:1-debian AS bun
@@ -31,6 +39,7 @@ WORKDIR /app
 COPY --from=build /src/package.json ./
 COPY --from=build /src/node_modules ./node_modules
 COPY --from=build /src/build ./build
+COPY --from=collector /out/collector /app/build/collector
 COPY drizzle ./drizzle
 COPY importer ./importer
 COPY src/lib/server ./src/lib/server
@@ -43,6 +52,7 @@ ENV NODE_ENV=production \
   APP_DIR=/app \
   PORT=8080 \
   START_POSTGRES=1 \
+  COLLECTOR_ENABLED=1 \
   PGDATA=/var/lib/postgresql/data
 VOLUME /var/lib/postgresql/data
 EXPOSE 8080
