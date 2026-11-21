@@ -78,6 +78,17 @@ export function readRepoFile(path: string): string {
   return readFileSync(join(ROOT, path), 'utf8');
 }
 
+/** Runs `bash <relPath>` from the repository root (a story's run.sh), returning its exit code and output. */
+export async function runScript(relPath: string): Promise<MakeResult> {
+  const proc = Bun.spawn(['bash', relPath], { cwd: ROOT, stdout: 'pipe', stderr: 'pipe', env: process.env });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  return { code, output: stdout + stderr };
+}
+
 /** package.json as an object. */
 export function packageJson(): Record<string, any> {
   return JSON.parse(readRepoFile('package.json'));

@@ -159,6 +159,17 @@ export const gameConstants = pgTable(
   (t) => [primaryKey({ columns: [t.key, t.effectiveFrom] })],
 );
 
+// Written only by the collector (the web app reads it).
+export const goldPrices = pgTable(
+  'gold_prices',
+  {
+    server: text('server').notNull(),
+    ts: tstz('ts').notNull(),
+    price: integer('price').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.server, t.ts] }), serverCheck('gold_prices_server_check', t.server)],
+);
+
 export const dataRuns = pgTable(
   'data_runs',
   {

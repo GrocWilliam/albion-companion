@@ -1,8 +1,20 @@
 <script lang="ts">
   import { m } from '$lib/paraglide/messages';
-  import { Badge, Button, EmptyState, ItemSlot, Table } from '$lib/ui';
+  import { enhance } from '$app/forms';
+  import { page } from '$app/state';
+  import { Badge, Button, Card, EmptyState, ItemSlot, Table } from '$lib/ui';
 
-  let { data, params } = $props();
+  let { data, params, form } = $props();
+
+  // The action keeps the current filters in the URL, so the redirect lands on the same search.
+  const actionUrl = (name: 'track' | 'untrack') => `?/${name}${page.url.search ? '&' + page.url.search.slice(1) : ''}`;
+
+  const watched = $derived(new Set(data.watchlist.map((w: { itemId: string }) => w.itemId)));
+  const priorityLabels = {
+    high: m.market_watchlist_priority_high,
+    normal: m.market_watchlist_priority_normal,
+    low: m.market_watchlist_priority_low,
+  };
 
   const categoryLabels: Record<string, () => string> = {
     armors: m.glossary_category_armors,
@@ -34,7 +46,18 @@
 </svelte:head>
 
 <main class="flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-gold">{m.common_nav_market()}</h1>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="font-display text-2xl text-gold">{m.common_nav_market()}</h1>
+    <!-- eslint-disable svelte/no-navigation-without-resolve -- locale-prefixed path, no base path -->
+    <a
+      href="/{params.lang}/market/gold"
+      data-testid="market-gold-link"
+      class="inline-flex min-h-11 items-center text-mist hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+    >
+      {m.market_gold_link()}
+    </a>
+    <!-- eslint-enable svelte/no-navigation-without-resolve -->
+  </div>
 
   <form method="GET" onsubmit={omitEmpty} class="flex flex-wrap items-end gap-3">
     <label class="flex min-w-0 flex-1 basis-full flex-col gap-1 text-sm text-mist sm:basis-60">
@@ -71,6 +94,10 @@
     <Button type="submit" data-testid="market-search-submit">{m.market_search_submit()}</Button>
   </form>
 
+  {#if form?.error}
+    <p role="alert" data-testid="market-action-error" class="text-sm text-ember">{form.error}</p>
+  {/if}
+
   <p data-testid="market-result-count" class="text-sm text-mist">{m.market_result_count({ count: data.total })}</p>
 
   {#if data.items.length === 0}
@@ -84,6 +111,7 @@
             <th class="p-2">{m.market_col_name()}</th>
             <th class="p-2">{m.market_col_tier()}</th>
             <th class="p-2">{m.market_col_category()}</th>
+            <th class="p-2"><span class="sr-only">{m.market_track()}</span></th>
           </tr>
         {/snippet}
         {#each data.items as item (item.id)}
@@ -95,9 +123,48 @@
             </td>
             <td class="p-2"><Badge kind="tier" label={`T${item.tier}`} /></td>
             <td class="p-2">{item.category ? label(item.category) : ''}</td>
+            <td class="p-2">
+              <form method="POST" action={actionUrl('track')} use:enhance>
+                <input type="hidden" name="itemId" value={item.id} />
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  data-testid="market-track-button"
+                  disabled={watched.has(item.id)}
+                  aria-label={m.market_track_label({ name: item.name })}
+                >
+                  {watched.has(item.id) ? m.market_tracked() : m.market_track()}
+                </Button>
+              </form>
+            </td>
           </tr>
         {/each}
       </Table>
     </div>
   {/if}
+
+  <Card>
+    <section data-testid="market-watchlist" class="flex flex-col gap-3">
+      <h2 class="font-display text-xl text-gold">{m.market_watchlist_title()}</h2>
+      {#if data.watchlist.length === 0}
+        <EmptyState message={m.market_watchlist_empty()} />
+      {:else}
+        <ul class="flex flex-col gap-2">
+          {#each data.watchlist as w (w.itemId)}
+            <li data-testid="market-watchlist-row" class="flex flex-wrap items-center gap-3">
+              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- locale-prefixed path, no base path -->
+              <a href="/{params.lang}/market/{w.itemId}" class="text-mist hover:text-gold">{w.name}</a>
+              <Badge kind="quality" label={priorityLabels[w.priority as 'high' | 'normal' | 'low']()} />
+              <form method="POST" action={actionUrl('untrack')} use:enhance class="ml-auto">
+                <input type="hidden" name="itemId" value={w.itemId} />
+                <Button type="submit" variant="ghost" aria-label={m.market_watchlist_remove({ name: w.name })}>
+                  {m.market_watchlist_remove_label()}
+                </Button>
+              </form>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  </Card>
 </main>
