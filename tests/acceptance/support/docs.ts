@@ -23,11 +23,6 @@ export const doc = (path: string) => {
       const end = rest.findIndex((l) => l.startsWith('## '));
       return (end === -1 ? rest : rest.slice(0, end)).join('\n');
     },
-    /** Lines of the `## <title>` section, trimmed, with runs of spaces collapsed to one (column padding ignored). */
-    sectionLines: (title: string) => {
-      const body = doc(path).section(title);
-      return body.split('\n').map((l) => l.trim().replace(/\s+/g, ' '));
-    },
   };
 };
 
