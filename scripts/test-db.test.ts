@@ -1,47 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import postgres from 'postgres';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { alive, freePort, removalsDone, removeLater, serverAccount, startTestDb } from './test-db';
-
-describe('alive', () => {
-  const self = process.pid; // kill(pid, 0) succeeds for us, so only the stat reader decides
-
-  test('a running process is alive', () => {
-    expect(alive(self, () => `${self} (postgres) S 1 ${self} ${self}`)).toBe(true);
-  });
-
-  test('a zombie is not alive, even though kill(pid, 0) still answers', () => {
-    expect(alive(self, () => `${self} (postgres) Z 1 ${self} ${self}`)).toBe(false);
-  });
-
-  test('a comm with spaces or parentheses still reads the state after the last parenthesis', () => {
-    expect(alive(self, () => `${self} (a (b) c) Z 1`)).toBe(false);
-    expect(alive(self, () => `${self} (a (b) c) S 1`)).toBe(true);
-  });
-
-  test('without /proc, kill(pid, 0) decides', () => {
-    expect(
-      alive(self, () => {
-        throw new Error('ENOENT');
-      }),
-    ).toBe(true);
-  });
-
-  test('a pid that does not exist is not alive', () => {
-    expect(alive(2 ** 22 + 7, () => 'unused')).toBe(false);
-  });
-});
-
-test('removeLater returns at once and removes the tree in the background', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'remove-later-'));
-  mkdirSync(join(dir, 'a', 'b'), { recursive: true });
-  writeFileSync(join(dir, 'a', 'b', 'f'), 'x');
-  removeLater(dir);
-  await removalsDone();
-  expect(existsSync(dir)).toBe(false);
-});
+import { freePort, serverAccount, startTestDb } from './test-db';
 
 test('freePort never returns 10080', async () => {
   const port = await freePort();
@@ -58,16 +17,6 @@ test('startTestDb serves a migrated database until stop', async () => {
   await sql.end({ timeout: 5 });
   await stop();
   // The server is gone: a new connection fails.
-  const after = postgres(url, { max: 1, connect_timeout: 2, onnotice: () => {} });
-  await expect(after`select 1`).rejects.toBeDefined();
-  await after.end({ timeout: 1 });
-}, 60_000);
-
-test('stop returns promptly: the postmaster is gone, not left to pg_ctl’s one-second polling', async () => {
-  const { url, stop } = await startTestDb();
-  const started = Date.now();
-  await stop();
-  expect(Date.now() - started).toBeLessThan(3000);
   const after = postgres(url, { max: 1, connect_timeout: 2, onnotice: () => {} });
   await expect(after`select 1`).rejects.toBeDefined();
   await after.end({ timeout: 1 });

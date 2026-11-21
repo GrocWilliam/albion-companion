@@ -13,5 +13,3 @@ tests/acceptance/
 *.md
 # Dump fixture: kept in the ao-bin-dumps format
 tests/fixtures/dumps/
-# Hand-written AODP fixtures
-tests/fixtures/aodp/
