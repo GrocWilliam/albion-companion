@@ -7,6 +7,7 @@ const TABLES = [
   'builds',
   'data_runs',
   'game_constants',
+  'gold_prices',
   'items',
   'locations',
   'price_history',

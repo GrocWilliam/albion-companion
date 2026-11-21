@@ -1,7 +1,12 @@
 // Shared database helpers: a test database from `bun scripts/test-db.ts serve`, SQL access to it, and reads of its
 // schema. Actions and reads only: the expected values stay in the frozen tests.
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { migrate as runMigrations } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
-import { ROOT } from './repo.ts';
+import { readRepoFile, ROOT } from './repo.ts';
 
 export type ServedDb = {
   /** First line the process printed on stdout ('' if it exited first). */
@@ -110,7 +115,12 @@ export async function journalTableName(sql: Sql): Promise<string> {
 export type InsertOutcome = { ok: true } | { ok: false; code: string; message: string };
 
 /** Postgres SQLSTATE codes, by name. */
-export const SQLSTATE = { checkViolation: '23514', foreignKeyViolation: '23503' } as const;
+export const SQLSTATE = {
+  checkViolation: '23514',
+  foreignKeyViolation: '23503',
+  uniqueViolation: '23505',
+  notNullViolation: '23502',
+} as const;
 
 /** Inserts one row (`columns` are SQL column names; objects and arrays become jsonb) and reports how it went. */
 export async function insertRow(sql: Sql, table: string, columns: Record<string, unknown>): Promise<InsertOutcome> {
@@ -130,4 +140,77 @@ export async function insertRow(sql: Sql, table: string, columns: Record<string,
 export async function findRow(sql: Sql, table: string, column: string, value: unknown) {
   const rows = await sql`select * from ${sql(table)} where ${sql(column)} = ${value as never}`;
   return rows[0] as Record<string, unknown> | undefined;
+}
+
+/** Number of rows in `table`. */
+export async function rowCount(sql: Sql, table: string): Promise<number> {
+  const rows = await sql<{ n: number }[]>`select count(*)::int as n from ${sql(table)}`;
+  return rows[0].n;
+}
+
+/** Empties one table (its rows only). */
+export async function emptyTable(sql: Sql, table: string): Promise<void> {
+  await sql`truncate ${sql(table)}`;
+}
+
+/** SQL data type (information_schema spelling, e.g. `timestamp with time zone`) and nullability of a column. */
+export type ColumnInfo = { dataType: string; nullable: boolean };
+
+/** The columns of a public table, by column name. */
+export async function columnsOf(sql: Sql, table: string): Promise<Record<string, ColumnInfo>> {
+  const rows = await sql<{ column_name: string; data_type: string; is_nullable: string }[]>`
+    select column_name, data_type, is_nullable from information_schema.columns
+    where table_schema = 'public' and table_name = ${table}`;
+  return Object.fromEntries(
+    rows.map((r) => [r.column_name, { dataType: r.data_type, nullable: r.is_nullable === 'YES' }]),
+  );
+}
+
+/** Column names of a public table's primary key, in key order ([] when it has none). */
+export async function primaryKeyColumns(sql: Sql, table: string): Promise<string[]> {
+  const rows = await sql<{ column_name: string }[]>`
+    select kcu.column_name from information_schema.table_constraints tc
+    join information_schema.key_column_usage kcu
+      on kcu.constraint_name = tc.constraint_name and kcu.constraint_schema = tc.constraint_schema
+    where tc.table_schema = 'public' and tc.table_name = ${table} and tc.constraint_type = 'PRIMARY KEY'
+    order by kcu.ordinal_position`;
+  return rows.map((r) => r.column_name);
+}
+
+/** Creates a database on the server at `serverUrl` and returns its URL. */
+export async function createDatabase(serverUrl: string, name: string): Promise<string> {
+  const sql = connect(serverUrl);
+  try {
+    await sql.unsafe(`create database ${name}`);
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+  const u = new URL(serverUrl);
+  u.pathname = `/${name}`;
+  return u.toString();
+}
+
+/**
+ * Migrates the database at `url` with the drizzle/ migrations up to and including `lastTag` only: the state of a
+ * database before the later stories. The journal and the SQL files up to that tag are copied to a temp folder.
+ */
+export async function migrateUpTo(url: string, lastTag: string): Promise<void> {
+  const journal = JSON.parse(readRepoFile('drizzle/meta/_journal.json')) as { entries: { tag: string }[] };
+  const last = journal.entries.findIndex((e) => e.tag === lastTag);
+  if (last === -1) throw new Error(`drizzle/meta/_journal.json has no migration ${lastTag}`);
+  const entries = journal.entries.slice(0, last + 1);
+  const dir = mkdtempSync(join(tmpdir(), 'acceptance-migrations-'));
+  try {
+    mkdirSync(join(dir, 'meta'));
+    writeFileSync(join(dir, 'meta', '_journal.json'), JSON.stringify({ ...journal, entries }));
+    for (const e of entries) copyFileSync(join(ROOT, 'drizzle', `${e.tag}.sql`), join(dir, `${e.tag}.sql`));
+    const client = postgres(url, { max: 1, onnotice: () => {} });
+    try {
+      await runMigrations(drizzle(client), { migrationsFolder: dir });
+    } finally {
+      await client.end({ timeout: 5 });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }

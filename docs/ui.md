@@ -42,13 +42,14 @@ Armory links to `/<lang>/builds`, Trade Routes to `/<lang>/market`, Forge to `/<
 | `/` | Three module cards, data freshness indicator, recently viewed items (localStorage) | foundation |
 | `/about` | Sources, AODP credit, non-affiliation notice, constants version | foundation |
 | `/market` | Item search; later watchlist and city comparison | foundation, market |
+| `/market/gold` | Gold price curve over a period (`?period=` 24h, 7d or 30d; default 7d), linked from `/market` | market |
 | `/market/[itemId]` | Item sheet (icon, names, tier, recipe); later prices and history | foundation, market |
 | `/craft`, `/craft/ranking` | Craft calculator, ranking | crafting |
 | `/builds`, `/builds/[slug]`, `/builds/compare` | Build list, editor, comparison | builds |
 
 ## Shared components (`src/lib/ui`, Tailwind utilities only)
 
-Button (primary gold, secondary iron, ghost), Card (iron, parchment "scroll" variant), Badge (tier, quality, stale, fresh), ItemSlot (rune-framed socket with icon), Table (sortable, sticky header, keyboard focusable headers), Divider (ornamental SVG), EmptyState, Freshness ("12 min ago", stale variant faded "fog" with icon), Price (silver with locale separators). Custom CSS limited to `@font-face`.
+Button (primary gold, secondary iron, ghost), Card (iron, parchment "scroll" variant), Badge (tier, quality, stale, fresh), ItemSlot (rune-framed socket with icon), Table (sortable, sticky header, keyboard focusable headers), Divider (ornamental SVG), EmptyState, Freshness ("12 min ago", stale variant faded "fog" with icon), Price (silver with locale separators). LineChart (our own SVG, never a chart library; pure helpers in `chart.ts`: one path per visible series, time and value axis ticks, optional volume bars under the lines on the same time axis, a legend whose buttons toggle series in local state, and an `sr-only` table listing every point; all labels and formatters are props). Custom CSS limited to `@font-face`.
 
 ## Screen states
 
@@ -70,8 +71,8 @@ Every later UI story uses these `data-testid` values.
 - Header: `header-logo`, `header-nav-armory`, `header-nav-market`, `header-nav-forge`, `header-server-select`, `header-lang-switch`
 - Footer: `footer-aodp-credit`, `footer-disclaimer`, `footer-about-link`
 - Home: `home-card-armory`, `home-card-market`, `home-card-forge`, `home-freshness`, `home-recent-items`, `home-recent-item`, `home-recent-empty`
-- Market: `market-search-input`, `market-filter-tier`, `market-filter-enchantment`, `market-filter-category`, `market-search-submit`, `market-results`, `market-result-row`, `market-result-count`, `market-empty`
-- Item sheet: `item-icon`, `item-name`, `item-tier`, `item-enchantment`, `item-category`, `item-recipe`, `item-recipe-resource`, `item-no-recipe`
+- Market: `market-search-input`, `market-filter-tier`, `market-filter-enchantment`, `market-filter-category`, `market-search-submit`, `market-results`, `market-result-row`, `market-result-count`, `market-empty`, `market-watchlist`, `market-watchlist-row`, `market-track-button`, `market-gold-link`, `market-gold-chart`, `market-period-select`
+- Item sheet: `item-icon`, `item-name`, `item-tier`, `item-enchantment`, `item-category`, `item-recipe`, `item-recipe-resource`, `item-no-recipe`, `market-price-table`, `market-price-row`, `market-price-age`, `market-quality-select`, `market-track-button`, `market-history-chart`, `market-period-select`, `market-scale-select`
 - About: `about-sources`, `about-aodp-credit`, `about-disclaimer`, `about-constants-version`
 - Coming soon: `builds-coming-soon`, `craft-coming-soon`
 - Errors: `error-page`, `error-status`

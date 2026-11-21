@@ -8,3 +8,9 @@ export function ageOf(then: Date | string, now: Date = new Date()): Age {
   if (hours < 48) return { unit: 'h', n: hours };
   return { unit: 'd', n: Math.floor(hours / 24) };
 }
+
+/** True when `date` is null or strictly older than `staleAfterHours` at `now`. */
+export function isStale(date: string | null, staleAfterHours: number, now: Date): boolean {
+  if (date === null) return true;
+  return now.getTime() - new Date(date).getTime() > staleAfterHours * 3_600_000;
+}

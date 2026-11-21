@@ -52,6 +52,78 @@ function run(cmd: string, args: string[], as?: Account): Promise<void> {
   });
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Whether a process with this pid is still running. `kill(pid, 0)` alone is not enough: a zombie (exited but not yet
+ * reaped by its parent, which is init when the postmaster was re-parented) still answers it, so a zombie counts as gone.
+ */
+export function alive(pid: number, stat = (p: number) => readFileSync(`/proc/${p}/stat`, 'utf8')): boolean {
+  try {
+    process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+  try {
+    // "pid (comm) state ...": comm may hold spaces or parentheses, so the state follows the last ')'.
+    const text = stat(pid);
+    return text.slice(text.lastIndexOf(')') + 2).charAt(0) !== 'Z';
+  } catch {
+    return true; // no /proc: kill(pid, 0) was the answer
+  }
+}
+
+/**
+ * Stops the server in immediate mode and returns once its postmaster has exited. The postmaster's pid comes from
+ * postmaster.pid and is polled every 20 ms: `pg_ctl stop` polls once a second, and on a loaded machine that alone
+ * made a stop take seconds. pg_ctl is the fallback when the pid cannot be signalled or the postmaster stays alive.
+ */
+async function stopServer(dataDir: string, as: Account | undefined): Promise<void> {
+  let pid = 0;
+  try {
+    pid = Number(readFileSync(join(dataDir, 'postmaster.pid'), 'utf8').split('\n')[0]);
+  } catch {
+    /* no pid file: fall through to pg_ctl */
+  }
+  if (pid > 0 && alive(pid)) {
+    try {
+      process.kill(pid, 'SIGQUIT');
+    } catch {
+      /* exited meanwhile */
+    }
+    const deadline = Date.now() + 10_000;
+    while (alive(pid) && Date.now() < deadline) await sleep(20);
+    if (!alive(pid)) return;
+  }
+  await run('pg_ctl', ['stop', '-D', dataDir, '-m', 'immediate', '-s'], as).catch(() => {});
+}
+
+/** Background removals still running, awaited by `removalsDone()`. */
+const pendingRemovals = new Set<Promise<void>>();
+
+/**
+ * Removes a stopped server's temp dir in the background: deleting its ~40 MB data dir synchronously took seconds on a
+ * loaded CI disk, which made `stop()` slow although the server was already gone. A detached `rm -rf` outlives this
+ * process, which matters because `bun test` exits without firing `process.on('exit')`.
+ */
+export function removeLater(dir: string): void {
+  const child = spawn('rm', ['-rf', '--', dir], { detached: true, stdio: 'ignore' });
+  const done = new Promise<void>((resolve) => {
+    child.on('error', () => {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+      resolve();
+    });
+    child.on('close', () => resolve());
+  }).finally(() => pendingRemovals.delete(done));
+  pendingRemovals.add(done);
+  child.unref();
+}
+
+/** Resolves once every background removal started so far has finished. */
+export async function removalsDone(): Promise<void> {
+  await Promise.all(pendingRemovals);
+}
+
 /** A TCP port free on localhost right now (never 10080, which browsers refuse). */
 export async function freePort(): Promise<number> {
   for (;;) {
@@ -79,9 +151,9 @@ export async function startTestDb(): Promise<TestDb> {
   const stop = async () => {
     if (started) {
       started = false;
-      await run('pg_ctl', ['stop', '-D', dataDir, '-m', 'immediate', '-s'], as).catch(() => {});
+      await stopServer(dataDir, as);
     }
-    rmSync(dir, { recursive: true, force: true });
+    removeLater(dir);
   };
   try {
     await run('initdb', ['-D', dataDir, '-U', 'postgres', '-A', 'trust', '--no-sync', '-E', 'UTF8'], as);
@@ -110,6 +182,7 @@ async function serve(): Promise<void> {
     if (stopping) return;
     stopping = true;
     await stop();
+    await removalsDone();
     process.exit(0);
   };
   process.on('SIGTERM', shutdown);
