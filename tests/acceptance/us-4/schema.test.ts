@@ -21,6 +21,7 @@ const SCHEMA_TABLES = [
   'builds',
   'data_runs',
   'game_constants',
+  'gold_prices',
   'items',
   'locations',
   'price_history',
@@ -79,7 +80,7 @@ describe('make migrate', () => {
   const migrateOnce = () => (firstRun ??= migrate((emptyDb(), emptyUrl)));
 
   test(
-    'given an empty database, make migrate exits 0 and the public schema has exactly the nine tables plus the journal',
+    'given an empty database, make migrate exits 0 and the public schema has exactly the ten tables plus the journal',
     async () => {
       expect(await publicTables(emptyDb())).toEqual([]);
       const { code } = await migrateOnce();

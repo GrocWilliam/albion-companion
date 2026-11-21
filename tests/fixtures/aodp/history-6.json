@@ -1,0 +1,326 @@
+[
+  {
+    "location": "Black Market",
+    "item_id": "T4_BAG",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 5000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 5007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 5014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 5021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Bridgewatch",
+    "item_id": "T4_BAG",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 5000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 5007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 5014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 5021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Brecilien",
+    "item_id": "T4_BAG",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 5000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 5007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 5014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 5021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Caerleon",
+    "item_id": "T4_BAG",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 5000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 5007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 5014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 5021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Black Market",
+    "item_id": "T5_MAIN_SWORD",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Bridgewatch",
+    "item_id": "T5_MAIN_SWORD",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Brecilien",
+    "item_id": "T5_MAIN_SWORD",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Caerleon",
+    "item_id": "T5_MAIN_SWORD",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Black Market",
+    "item_id": "T4_PLANKS",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Bridgewatch",
+    "item_id": "T4_PLANKS",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Brecilien",
+    "item_id": "T4_PLANKS",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  },
+  {
+    "location": "Caerleon",
+    "item_id": "T4_PLANKS",
+    "quality": 1,
+    "data": [
+      {
+        "item_count": 10,
+        "avg_price": 1000,
+        "timestamp": "2026-11-19T00:00:00"
+      },
+      {
+        "item_count": 11,
+        "avg_price": 1007,
+        "timestamp": "2026-11-19T06:00:00"
+      },
+      {
+        "item_count": 12,
+        "avg_price": 1014,
+        "timestamp": "2026-11-19T12:00:00"
+      },
+      {
+        "item_count": 13,
+        "avg_price": 1021,
+        "timestamp": "2026-11-19T18:00:00"
+      }
+    ]
+  }
+]

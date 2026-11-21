@@ -1,7 +1,7 @@
 // Deployment files (Dockerfile, docker-compose.yml, docker/entrypoint.sh) and the entrypoint started directly on this
 // machine (CI has no Docker). Actions and reads only: the expected values stay in the frozen tests.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -119,13 +119,20 @@ export type RunningEntrypoint = {
  * DATABASE_URL and PORT=<port>. It runs from an unrelated temp folder (the script must work from APP_DIR itself) and
  * with DUMPS_DIR unset (the bundled sample is the default).
  */
-export function startEntrypoint(databaseUrl: string, port: number): RunningEntrypoint {
+export function startEntrypoint(
+  databaseUrl: string,
+  port: number,
+  extraEnv: Record<string, string> = {},
+): RunningEntrypoint {
+  // COLLECTOR_ENABLED=0 unless the caller overrides it: no test may start a collector that calls the real AODP.
   const env: Record<string, string | undefined> = {
     ...process.env,
+    COLLECTOR_ENABLED: '0',
     START_POSTGRES: '0',
     APP_DIR: ROOT,
     DATABASE_URL: databaseUrl,
     PORT: String(port),
+    ...extraEnv,
   };
   delete env.DUMPS_DIR;
   const child: ChildProcess = spawn('bash', [join(ROOT, ENTRYPOINT)], {
@@ -198,3 +205,39 @@ export async function searchItemsAt(base: string, q: string): Promise<{ status: 
   }
   return { status: res.status, body };
 }
+
+// ---- #46: the collector in the image ----
+
+/** FROM stages of the Dockerfile: image and optional stage name (lower-cased). */
+export function dockerfileStages(): { image: string; name: string | null }[] {
+  return dockerfileInstructions()
+    .filter((i) => i.keyword === 'FROM')
+    .map((i) => {
+      const words = i.args.split(/\s+/).filter((w) => !w.startsWith('--'));
+      const as = words.findIndex((w) => w.toUpperCase() === 'AS');
+      return { image: words[0] ?? '', name: as === -1 ? null : (words[as + 1] ?? '').toLowerCase() };
+    });
+}
+
+/** The `--from=<stage>` and the arguments of every COPY instruction that has a --from. */
+export function dockerfileCopiesFrom(): { from: string; args: string }[] {
+  return dockerfileArgs('COPY').flatMap((a) => {
+    const m = /--from=(\S+)/.exec(a);
+    return m ? [{ from: m[1].toLowerCase(), args: a }] : [];
+  });
+}
+
+/** A copy of the built app in a new temp dir (APP_DIR) without build/collector. node_modules is linked, not copied. */
+export function copyAppWithoutCollector(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'acceptance-app-'));
+  for (const p of ['build', 'drizzle', 'importer', 'src', 'package.json', 'tests/fixtures/dumps'])
+    if (existsSync(join(ROOT, p))) {
+      mkdirSync(join(dir, p, '..'), { recursive: true });
+      cpSync(join(ROOT, p), join(dir, p), { recursive: true });
+    }
+  symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
+  rmSync(join(dir, 'build', 'collector'), { force: true });
+  return dir;
+}
+
+export const removeDir = (dir: string) => rmSync(dir, { recursive: true, force: true });
