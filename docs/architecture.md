@@ -9,13 +9,16 @@
 | Collector | Go (pinned version in `Makefile`), `pgx/v5`, plain SQL | Separate process: web restarts never interrupt collection |
 | Database | PostgreSQL 16 | |
 | ORM | Drizzle ORM + drizzle-kit (versioned SQL migrations in `drizzle/`) | Single source of truth for the schema |
+| DB client | postgres.js via drizzle-orm/postgres-js | Same client under Node (vite dev) and Bun |
 | Validation | Zod | Every API input |
 | Styling | Tailwind CSS (only styling system) | Tokens in the Tailwind theme, see `docs/ui.md` |
 | i18n | Paraglide JS (inlang), locales `en`, `fr` | Typed messages, locale-prefixed routing |
-| Tests | `bun test` (unit, integration), `go test`, Playwright via `playwright-core` + `$CHROMIUM_PATH` (e2e) | |
-| Test database | `embedded-postgres` npm package | Real Postgres without root or Docker; used by TS and Go tests |
+| Tests | `bun test` (unit/integration `*.test.ts` next to the code; e2e `tests/e2e/*.e2e.test.ts`) | |
+| Test database | PostgreSQL 16 from the CI image, started with initdb + pg_ctl | Real Postgres without root or Docker; used by TS and Go tests |
 
-No Python. No Docker in tests. `make test` installs what the CI image lacks: Bun from npm (`npm i` puts it in `node_modules/.bin`), Go downloaded as a pinned tarball into `.cache/go`.
+Dependencies are installed with npm (`package-lock.json`); scripts run with Bun.
+
+No Python. No Docker in tests. Bun, Go and the PostgreSQL 16 server binaries come from the CI image; `make test` installs none of them.
 
 ## Shape and layout
 
@@ -26,19 +29,27 @@ src/
   routes/[lang=lang]/...      pages, locale-prefixed
   routes/api/...              JSON endpoints (+server.ts), locale-neutral
   routes/health/+server.ts    GET /health
+  routes/api/health/+server.ts  GET /api/health (data freshness)
+src/params/lang.ts             route matcher en|fr
+src/lib/server/config.ts       env vars parsed by Zod (never $env/* in lib/server, so Bun can import it)
   lib/server/db/schema.ts     Drizzle schema (all tables)
   lib/server/db/index.ts      db client
   lib/server/<module>/        server-side queries per module
   lib/calc/                   pure modules: craft.ts, itemPower.ts (no network, no db)
   lib/ui/                     shared components (docs/ui.md)
+src/lib/text.ts                normalizeSearch (shared by importer and search)
 messages/en.json, fr.json     Paraglide messages
 importer/                     dump importer (Bun)
 collector/                    Go module (cmd/collector, internal/aodp, internal/store)
 drizzle/                      generated migrations
+docs/dumps.md                 dump fields the importer reads
 tests/fixtures/dumps/         trimmed dump sample
 tests/fixtures/aodp/          recorded AODP responses
+tests/support/                app and browser helpers for e2e
+tests/e2e/                    Playwright e2e (playwright-core from $PLAYWRIGHT_DIR)
+tests/acceptance/support/     shared acceptance helpers (not frozen)
 tests/acceptance/<story>/run.sh   acceptance tests (forge)
-scripts/                      check-i18n.ts, test-db.ts (embedded-postgres helper)
+scripts/                      check-i18n.ts, test-db.ts (test Postgres via initdb + pg_ctl)
 Dockerfile, docker/entrypoint.sh
 docker-compose.yml            production only, not used by the forge
 ```
@@ -58,13 +69,16 @@ docker-compose.yml            production only, not used by the forge
 - Pure modules in `src/lib/calc/` import nothing from `lib/server`, no `fetch`, no db. They receive data, return results.
 - Only `market` (collector) writes prices; the web app reads them. The web app writes only `builds` and `watchlist`. Only the importer writes `items`, `recipes`, `locations`; `game_constants` is loaded by the importer from `importer/game-constants.json`.
 - Pages call `lib/server/<module>` through `+page.server.ts`; no SQL in routes.
-- The Go collector uses plain SQL on tables owned by the Drizzle schema. Any schema change touching collector tables updates the collector's SQL in the same change, covered by a Go integration test against embedded Postgres.
+- The Go collector uses plain SQL on tables owned by the Drizzle schema. Any schema change touching collector tables updates the collector's SQL in the same change, covered by a Go integration test against a test Postgres from `scripts/test-db.ts`.
+- `lib/server/<module>` functions take the db client as their first parameter; only routes and CLIs import `lib/server/db/index.ts`.
+- `lib/ui`, `lib/text.ts` and `lib/calc` never import `lib/server`.
+- Pages load data by calling `lib/server/<module>`, not by fetching `/api`, except where a spec says so.
 
 ## Data model
 
 | Table | Content | Key |
 | --- | --- | --- |
-| items | item_id (text), tier (int), enchantment (int 0–4), category, subcategory, names (jsonb `{en, fr}`), stats (jsonb) | item_id |
+| items | item_id (text), tier (int 1–8), enchantment (int 0–4), category, subcategory, names (jsonb `{en, fr|null}`), search_names (jsonb `{en, fr}`, normalized lowercase without accents, fr falling back to en), stats (jsonb) | item_id |
 | recipes | item_id, variant (int), resources (jsonb `[{item_id, count}]`), output_count, craft_time, station | item_id + variant |
 | locations | location_id (AODP name, e.g. `Martlock`), names (jsonb), is_crafting_city (bool) | location_id |
 | price_snapshots | sell_price_min/max, buy_price_min/max and their dates, item_id, location_id, quality (1–5), server, fetched_at | item_id, location_id, quality, server, fetched_at |
@@ -73,6 +87,8 @@ docker-compose.yml            production only, not used by the forge
 | watchlist | item_id, location_id, priority (`high`/`normal`/`low`) | item_id, location_id |
 | game_constants | key, value (numeric), effective_from (date), source (url) | key, effective_from |
 | data_runs | kind (`import`/`collector`), finished_at, stats (jsonb) | id |
+
+Every price/watchlist/recipe `item_id` and `location_id` is a foreign key. Enum-like text columns (`server`, `priority`, `kind`, `scale`, `quality`) have CHECK constraints. Enchanted variants are their own `items` rows (`T5_MAIN_SWORD@2`).
 
 Locations are seeded by the importer: Bridgewatch, Caerleon, Fort Sterling, Lymhurst, Martlock, Thetford, Brecilien (crafting cities) and Black Market (not a crafting city).
 
@@ -84,6 +100,8 @@ Locations are seeded by the importer: Bridgewatch, Caerleon, Fort Sterling, Lymh
 - Item endpoints take `lang` (`en`|`fr`, default `en`).
 - Price responses are cached server-side 2 minutes. Write routes are rate-limited per IP (30/min).
 - Every screen's state lives in the URL query string.
+- UI messages are flat keys namespaced by prefix: `common_`, `market_`, `craft_`, `builds_`, `glossary_`.
+- Cookies: `lang` (explicit choice, wins over `Accept-Language` on `/`), `server`.
 
 ## Auth
 
@@ -99,6 +117,7 @@ None in v1.
 | `STALE_AFTER_HOURS` | `6` | Staleness threshold |
 | `DUMPS_DIR` | `tests/fixtures/dumps` | Importer input (a checkout of ao-bin-dumps in production) |
 | `AODP_MAX_RPM` | `120` | Collector cap |
+| START_POSTGRES | 1 | Entrypoint starts the bundled Postgres; 0 when DATABASE_URL points elsewhere (compose) |
 
 ## Deployment
 
@@ -108,7 +127,8 @@ None in v1.
 
 ## Testing
 
-- `make test`: installs toolchains if missing, lints (eslint, prettier check, `svelte-check`, `go vet`, `gofmt -l`), checks i18n key parity, runs `bun test` and `go test ./...` against embedded Postgres, then the Playwright e2e tests.
+- `make test`: `npm ci` if needed, `svelte-kit sync`, lint (eslint, prettier check, `svelte-check`), i18n key parity, `bun test src importer scripts`, then build and the e2e tests. Go steps (`go vet`, `gofmt -l`, `go test ./...`) run only when `collector/go.mod` exists.
+- Test databases come from `scripts/test-db.ts` (PostgreSQL 16 from the image via initdb + pg_ctl, free port, migrated).
 - `make build`: builds the web app (`build/`) and the collector binary.
 - Tests never call AODP, GitHub or the render service: AODP is replayed from `tests/fixtures/aodp/`, dumps come from `tests/fixtures/dumps/`.
-- Acceptance tests live in `tests/acceptance/<story>/run.sh`; they start their own embedded Postgres on a free port and the built app on a free port.
+- Acceptance tests live in `tests/acceptance/<story>/run.sh`; they start their own Postgres (initdb + pg_ctl) on a free port and the built app on a free port.

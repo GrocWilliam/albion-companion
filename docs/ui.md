@@ -25,13 +25,15 @@ An adventurer's war room: iron and stone surfaces, parchment scrolls, torch-gold
 
 Every text/background pair used must pass WCAG AA (4.5:1 normal text, 3:1 large text); a unit test checks the pairs listed in `src/lib/ui/contrast-pairs.ts`.
 
-- Type: Cinzel (display, headings) and Inter (body, data, `font-variant-numeric: tabular-nums` for prices), both OFL, self-hosted in `static/fonts/`. Scale: 12, 14, 16, 20, 24, 32 px.
+- Type: Cinzel (display, headings) and Inter (body, data, `font-variant-numeric: tabular-nums` for prices), both OFL, self-hosted through `@fontsource/cinzel` and `@fontsource-variable/inter`, bundled by Vite. Scale: 12, 14, 16, 20, 24, 32 px.
 - Spacing: Tailwind default 4 px scale. Radius: 2 px (iron), 6 px (cards).
 - Breakpoints: Tailwind defaults; layout is single column under `md` (768 px), max content width 1280 px.
 
 ## Navigation
 
 Header: logo (home link), Armory, Trade Routes, Forge, server selector (Europe / Americas / Asia), language switcher (EN / FR). Footer: AODP credit, non-affiliation notice, link to About. Every page lives under `/<lang>/`.
+
+Armory links to `/<lang>/builds`, Trade Routes to `/<lang>/market`, Forge to `/<lang>/craft`. Server selector values: `europe` (Europe), `west` (Americas), `east` (Asia).
 
 ## Pages
 
@@ -58,5 +60,18 @@ Every data screen has: loading (skeleton), empty (EmptyState with a themed line)
 - Ornaments are original or open-licensed SVG; the only game-derived images are item icons from the render service. No game logos or artwork.
 - Motion: hover glow and panel reveal only, disabled under `prefers-reduced-motion`.
 - Keyboard: all controls reachable; visible ember focus ring; touch targets ≥ 44 px.
-- No hard-coded UI string: every text is a Paraglide message, namespaced `common.`, `market.`, `craft.`, `builds.`; game terms in a `glossary.` namespace.
+- No hard-coded UI string: every text is a Paraglide message with a flat key namespaced by prefix: `common_`, `market_`, `craft_`, `builds_`, game terms `glossary_` (e.g. `common_nav_armory`, `glossary_category_<id>`).
 - `data-testid` naming: kebab-case `<page>-<element>` (e.g. `market-search-input`, `header-lang-switch`).
+
+## Test ids
+
+Every later UI story uses these `data-testid` values.
+
+- Header: `header-logo`, `header-nav-armory`, `header-nav-market`, `header-nav-forge`, `header-server-select`, `header-lang-switch`
+- Footer: `footer-aodp-credit`, `footer-disclaimer`, `footer-about-link`
+- Home: `home-card-armory`, `home-card-market`, `home-card-forge`, `home-freshness`, `home-recent-items`, `home-recent-item`, `home-recent-empty`
+- Market: `market-search-input`, `market-filter-tier`, `market-filter-enchantment`, `market-filter-category`, `market-search-submit`, `market-results`, `market-result-row`, `market-result-count`, `market-empty`
+- Item sheet: `item-icon`, `item-name`, `item-tier`, `item-enchantment`, `item-category`, `item-recipe`, `item-recipe-resource`, `item-no-recipe`
+- About: `about-sources`, `about-aodp-credit`, `about-disclaimer`, `about-constants-version`
+- Coming soon: `builds-coming-soon`, `craft-coming-soon`
+- Errors: `error-page`, `error-status`

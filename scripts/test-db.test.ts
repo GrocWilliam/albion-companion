@@ -1,0 +1,58 @@
+import { describe, expect, test } from 'bun:test';
+import postgres from 'postgres';
+import { freePort, serverAccount, startTestDb } from './test-db';
+
+test('freePort never returns 10080', async () => {
+  const port = await freePort();
+  expect(port).toBeGreaterThan(0);
+  expect(port).not.toBe(10080);
+});
+
+test('startTestDb serves a migrated database until stop', async () => {
+  const { url, stop } = await startTestDb();
+  expect(url).toMatch(/^postgres:\/\/postgres@localhost:\d+\/\w+$/);
+  const sql = postgres(url, { max: 1, onnotice: () => {} });
+  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from drizzle.__drizzle_migrations`;
+  expect(n).toBeGreaterThan(0);
+  await sql.end({ timeout: 5 });
+  await stop();
+  // The server is gone: a new connection fails.
+  const after = postgres(url, { max: 1, connect_timeout: 2, onnotice: () => {} });
+  await expect(after`select 1`).rejects.toBeDefined();
+  await after.end({ timeout: 1 });
+}, 60_000);
+
+test('the serve CLI prints DATABASE_URL first and exits 0 on SIGTERM', async () => {
+  const proc = Bun.spawn(['bun', 'scripts/test-db.ts', 'serve'], { stdout: 'pipe', stderr: 'inherit' });
+  const reader = proc.stdout.getReader();
+  let out = '';
+  while (!out.includes('\n')) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    out += new TextDecoder().decode(value);
+  }
+  expect(out).toMatch(/^DATABASE_URL=postgres:\/\//);
+  proc.kill('SIGTERM');
+  expect(await proc.exited).toBe(0);
+}, 60_000);
+
+describe('serverAccount', () => {
+  const passwd = (text: string) => () => text;
+
+  test('runs as ourselves when not root', () => {
+    expect(serverAccount(1000, '/tmp/x', passwd(''))).toBeUndefined();
+    expect(serverAccount(undefined, '/tmp/x', passwd(''))).toBeUndefined();
+  });
+
+  test('as root, prefers the postgres user', () => {
+    const file =
+      'root:x:0:0::/root:/bin/sh\nnobody:x:65534:65534::/:/bin/false\npostgres:x:997:996::/var/lib/postgresql:/bin/sh\n';
+    expect(serverAccount(0, '/tmp/x', passwd(file))).toEqual({ uid: 997, gid: 996, cwd: '/tmp/x' });
+  });
+
+  test('as root, falls back to nobody', () => {
+    const file = 'root:x:0:0::/root:/bin/sh\nnobody:x:65534:65533::/:/bin/false\n';
+    expect(serverAccount(0, '/tmp/x', passwd(file))).toEqual({ uid: 65534, gid: 65533, cwd: '/tmp/x' });
+    expect(serverAccount(0, '/tmp/x', passwd(''))).toEqual({ uid: 65534, gid: 65534, cwd: '/tmp/x' });
+  });
+});

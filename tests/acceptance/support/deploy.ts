@@ -1,0 +1,200 @@
+// Deployment files (Dockerfile, docker-compose.yml, docker/entrypoint.sh) and the entrypoint started directly on this
+// machine (CI has no Docker). Actions and reads only: the expected values stay in the frozen tests.
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { getHealth, type HealthResponse } from './health.ts';
+import type { Sql } from './db.ts';
+import { ROOT } from './repo.ts';
+
+export const ENTRYPOINT = 'docker/entrypoint.sh';
+
+export type Instruction = { keyword: string; args: string };
+
+/** The Dockerfile's instructions (comments dropped, `\` continuations joined), keyword upper-cased. [] if missing. */
+export function dockerfileInstructions(): Instruction[] {
+  const path = join(ROOT, 'Dockerfile');
+  if (!existsSync(path)) return [];
+  const logical: string[] = [];
+  let current = '';
+  for (const raw of readFileSync(path, 'utf8').split('\n')) {
+    const line = raw.trim();
+    if (current === '' && (line === '' || line.startsWith('#'))) continue;
+    if (line.startsWith('#')) continue; // comment inside a continued instruction
+    if (line.endsWith('\\')) {
+      current += line.slice(0, -1) + ' ';
+      continue;
+    }
+    current += line;
+    if (current.trim()) logical.push(current.trim());
+    current = '';
+  }
+  if (current.trim()) logical.push(current.trim());
+  return logical.map((l) => {
+    const m = /^(\S+)\s*([\s\S]*)$/.exec(l)!;
+    return { keyword: m[1].toUpperCase(), args: m[2].trim() };
+  });
+}
+
+/** Images of the FROM instructions (the `AS <name>` part and `--platform` flags dropped). */
+export function dockerfileBaseImages(): string[] {
+  return dockerfileInstructions()
+    .filter((i) => i.keyword === 'FROM')
+    .map((i) => i.args.split(/\s+/).filter((w) => !w.startsWith('--'))[0] ?? '');
+}
+
+/** Arguments of every instruction with that keyword (e.g. 'EXPOSE', 'RUN', 'ENTRYPOINT'). */
+export const dockerfileArgs = (keyword: string): string[] =>
+  dockerfileInstructions()
+    .filter((i) => i.keyword === keyword.toUpperCase())
+    .map((i) => i.args);
+
+/** docker-compose.yml parsed (Bun's YAML parser), or null when the file is missing. */
+export function composeFile(): Record<string, any> | null {
+  const path = join(ROOT, 'docker-compose.yml');
+  if (!existsSync(path)) return null;
+  return Bun.YAML.parse(readFileSync(path, 'utf8')) as Record<string, any>;
+}
+
+/** The environment of a compose service as a map, whether written as a map or as a `KEY=value` list. */
+export function composeServiceEnv(service: Record<string, any> | undefined): Record<string, string> {
+  const env = service?.environment;
+  if (!env) return {};
+  if (Array.isArray(env)) {
+    return Object.fromEntries(
+      env.map((e: string) => {
+        const i = String(e).indexOf('=');
+        return i === -1 ? [String(e), ''] : [String(e).slice(0, i), String(e).slice(i + 1)];
+      }),
+    );
+  }
+  return Object.fromEntries(Object.entries(env).map(([k, v]) => [k, v === null ? '' : String(v)]));
+}
+
+/** `bash -n docker/entrypoint.sh`: its exit code and stderr. */
+export function checkEntrypointSyntax(): { code: number; stderr: string } {
+  const r = spawnSync('bash', ['-n', ENTRYPOINT], { cwd: ROOT, encoding: 'utf8' });
+  return { code: r.status ?? -1, stderr: r.stderr };
+}
+
+/** A TCP port free on localhost now, in 10000-32767 and never 10080. */
+export function freePort(): Promise<number> {
+  return new Promise((resolve) => {
+    const tryOne = () => {
+      const port = 10000 + Math.floor(Math.random() * 22000);
+      if (port === 10080) return tryOne();
+      const s = createServer();
+      s.once('error', tryOne);
+      s.listen(port, () => s.close(() => resolve(port)));
+    };
+    tryOne();
+  });
+}
+
+/** Turns a migrated test database back into an empty, unmigrated one (no tables, no drizzle journal). */
+export async function makeUnmigrated(sql: Sql): Promise<void> {
+  await sql.unsafe('drop schema if exists drizzle cascade');
+  await sql.unsafe('drop schema public cascade');
+  await sql.unsafe('create schema public');
+}
+
+/** Number of `data_runs` rows of kind `import`. */
+export const importRunCount = async (sql: Sql) =>
+  (await sql`select count(*)::int as n from data_runs where kind = 'import'`)[0].n as number;
+
+export type RunningEntrypoint = {
+  base: string;
+  /** Whether the process (group) has exited. */
+  exited: () => boolean;
+  /** Everything it printed so far. */
+  output: () => string;
+  /** SIGTERM to its process group, SIGKILL after `ms`; resolves once it has exited. */
+  stop: (ms?: number) => Promise<void>;
+};
+
+/**
+ * Starts `bash docker/entrypoint.sh` the way the image would, with START_POSTGRES=0, APP_DIR=<repo>, that
+ * DATABASE_URL and PORT=<port>. It runs from an unrelated temp folder (the script must work from APP_DIR itself) and
+ * with DUMPS_DIR unset (the bundled sample is the default).
+ */
+export function startEntrypoint(databaseUrl: string, port: number): RunningEntrypoint {
+  const env: Record<string, string | undefined> = {
+    ...process.env,
+    START_POSTGRES: '0',
+    APP_DIR: ROOT,
+    DATABASE_URL: databaseUrl,
+    PORT: String(port),
+  };
+  delete env.DUMPS_DIR;
+  const child: ChildProcess = spawn('bash', [join(ROOT, ENTRYPOINT)], {
+    cwd: mkdtempSync(join(tmpdir(), 'acceptance-entrypoint-')),
+    env: env as Record<string, string>,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true,
+  });
+  let out = '';
+  let done = false;
+  const exitedP = new Promise<void>((resolve) =>
+    child.once('exit', () => {
+      done = true;
+      resolve();
+    }),
+  );
+  child.stdout!.on('data', (d) => (out += d));
+  child.stderr!.on('data', (d) => (out += d));
+  const signal = (sig: NodeJS.Signals) => {
+    try {
+      process.kill(-child.pid!, sig);
+    } catch {
+      /* already gone */
+    }
+  };
+  return {
+    base: `http://localhost:${port}`,
+    exited: () => done,
+    output: () => out,
+    stop: async (ms = 10_000) => {
+      signal('SIGTERM');
+      const timedOut = await Promise.race([exitedP.then(() => false), Bun.sleep(ms).then(() => true)]);
+      if (timedOut) {
+        signal('SIGKILL');
+        await exitedP;
+      } else signal('SIGKILL'); // leftovers of the group, if any
+    },
+  };
+}
+
+/**
+ * Polls GET /health of a running entrypoint until it answers 200 or `ms` elapse (or the process exits). Returns the
+ * last response, or null if it never answered. Prints the entrypoint output when it did not reach 200.
+ */
+export async function waitForHealth(run: RunningEntrypoint, ms: number): Promise<HealthResponse | null> {
+  const deadline = Date.now() + ms;
+  let last: HealthResponse | null = null;
+  while (Date.now() < deadline && !run.exited()) {
+    try {
+      last = await getHealth(run.base);
+      if (last.status === 200) return last;
+    } catch {
+      /* not listening yet */
+    }
+    await Bun.sleep(250);
+  }
+  console.log(`--- docker/entrypoint.sh output (exited: ${run.exited()}):\n${run.output().slice(-4000)}`);
+  return last;
+}
+
+/** GET /api/items?q=<q> on a server at `base` (not BASE_URL): its status and JSON body (null when not JSON). */
+export async function searchItemsAt(base: string, q: string): Promise<{ status: number; body: any }> {
+  const res = await fetch(`${base}/api/items?q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(10_000) });
+  const text = await res.text();
+  let body: any = null;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    /* not JSON */
+  }
+  return { status: res.status, body };
+}

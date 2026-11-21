@@ -1,0 +1,15 @@
+# Generated
+node_modules
+build
+.svelte-kit
+.cache
+package-lock.json
+drizzle/
+src/lib/paraglide/
+project.inlang/.*
+project.inlang/cache/
+# Frozen acceptance tests (owned by the tester agent) and prose docs are not reformatted
+tests/acceptance/
+*.md
+# Dump fixture: kept in the ao-bin-dumps format
+tests/fixtures/dumps/

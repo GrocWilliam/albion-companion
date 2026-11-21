@@ -1,0 +1,33 @@
+# Production stack: the app image with an external PostgreSQL 16. The forge never uses this file.
+services:
+  web:
+    build: .
+    image: albion-companion
+    restart: unless-stopped
+    environment:
+      START_POSTGRES: '0'
+      DATABASE_URL: postgres://albion:albion@postgres:5432/albion
+      PORT: '8080'
+    ports:
+      - '8080:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: albion
+      POSTGRES_PASSWORD: albion
+      POSTGRES_DB: albion
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U albion -d albion']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:
