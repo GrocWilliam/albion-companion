@@ -8,7 +8,6 @@ describe('parseConfig', () => {
       PORT: 8080,
       DEFAULT_SERVER: 'europe',
       STALE_AFTER_HOURS: 6,
-      PRICE_CACHE_SECONDS: 120,
       DUMPS_DIR: 'tests/fixtures/dumps',
     });
   });

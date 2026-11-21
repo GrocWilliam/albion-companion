@@ -12,4 +12,3 @@ export { default as Header } from './Header.svelte';
 export { default as Footer } from './Footer.svelte';
 export { default as LangSwitch } from './LangSwitch.svelte';
 export { default as ServerSelect } from './ServerSelect.svelte';
-export { default as LineChart } from './LineChart.svelte';

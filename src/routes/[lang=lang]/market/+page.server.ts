@@ -1,9 +1,7 @@
 import { db } from '$lib/server/db';
 import { listCategories, searchItems } from '$lib/server/catalog/items';
 import { itemsQuerySchema } from '$lib/server/catalog/query';
-import { getWatchlist, type WatchedItem } from '$lib/server/market/watchlist';
-import { track, untrack } from '$lib/server/market/watch-actions';
-import type { Actions, PageServerLoad } from './$types';
+import type { PageServerLoad } from './$types';
 
 const FILTERS = ['q', 'tier', 'enchantment', 'category'] as const;
 
@@ -22,16 +20,11 @@ export const load: PageServerLoad = async ({ url, params }) => {
   const lang = params.lang === 'fr' ? 'fr' : 'en';
   const query = parseFilters(url.searchParams, lang);
   // The page still renders (empty) when the database is unreachable: the shared layout must keep working.
-  const [result, categories, watchlist] = await Promise.all([
-    searchItems(db, query),
-    listCategories(db),
-    getWatchlist(db, lang),
-  ]).catch((error) => {
+  const [result, categories] = await Promise.all([searchItems(db, query), listCategories(db)]).catch((error) => {
     console.error('market search failed:', error);
-    return [{ items: [], total: 0 }, [], [] as WatchedItem[]] as const;
+    return [{ items: [], total: 0 }, []] as const;
   });
   return {
-    watchlist,
     items: result.items,
     total: result.total,
     categories: categories.map((c) => c.category),
@@ -43,5 +36,3 @@ export const load: PageServerLoad = async ({ url, params }) => {
     },
   };
 };
-
-export const actions: Actions = { track, untrack };
