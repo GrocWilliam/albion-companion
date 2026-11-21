@@ -17,7 +17,7 @@ afterAll(async () => {
   await browser?.close();
   await app?.stop();
   await db?.stop();
-});
+}, 60_000);
 
 test('clicking the language switch on /en/builds goes to /fr/builds and stores lang=fr', async () => {
   const context = await browser.newContext({ locale: 'en-US' });
