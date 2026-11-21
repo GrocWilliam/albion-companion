@@ -6,15 +6,14 @@
 | --- | --- | --- |
 | Web app | SvelteKit 2 + Svelte 5, TypeScript strict, built with `@sveltejs/adapter-node`, run by Bun | adapter-node is maintained; Bun runs its output |
 | Importer | TypeScript script run by Bun (`bun run importer/index.ts`) | Shares the Drizzle schema |
-| Collector | Go from the CI image (`go` directive in `collector/go.mod`), `pgx/v5`, plain SQL, `log/slog` JSON logs | Separate process: web restarts never interrupt collection |
+| Collector | Go (pinned version in `Makefile`), `pgx/v5`, plain SQL | Separate process: web restarts never interrupt collection |
 | Database | PostgreSQL 16 | |
 | ORM | Drizzle ORM + drizzle-kit (versioned SQL migrations in `drizzle/`) | Single source of truth for the schema |
 | DB client | postgres.js via drizzle-orm/postgres-js | Same client under Node (vite dev) and Bun |
 | Validation | Zod | Every API input |
 | Styling | Tailwind CSS (only styling system) | Tokens in the Tailwind theme, see `docs/ui.md` |
-| Charts | Own SVG component `src/lib/ui/LineChart.svelte` | No chart library |
 | i18n | Paraglide JS (inlang), locales `en`, `fr` | Typed messages, locale-prefixed routing |
-| Tests | `bun test` (unit/integration `*.test.ts` next to the code; e2e `tests/e2e/*.e2e.test.ts`); `go test` for the collector | |
+| Tests | `bun test` (unit/integration `*.test.ts` next to the code; e2e `tests/e2e/*.e2e.test.ts`) | |
 | Test database | PostgreSQL 16 from the CI image, started with initdb + pg_ctl | Real Postgres without root or Docker; used by TS and Go tests |
 
 Dependencies are installed with npm (`package-lock.json`); scripts run with Bun.
@@ -35,17 +34,13 @@ src/params/lang.ts             route matcher en|fr
 src/lib/server/config.ts       env vars parsed by Zod (never $env/* in lib/server, so Bun can import it)
   lib/server/db/schema.ts     Drizzle schema (all tables)
   lib/server/db/index.ts      db client
-  lib/server/<module>/        server-side queries per module (shell, catalog, market)
-  lib/server/cache.ts         in-process TTL cache (price responses)
-  lib/server/rate-limit.ts    in-process per-key rate limiter (write routes and actions)
-  lib/server/request.ts       serverFrom(cookies): server cookie, then DEFAULT_SERVER
+  lib/server/<module>/        server-side queries per module
   lib/calc/                   pure modules: craft.ts, itemPower.ts (no network, no db)
-  lib/ui/                     shared components (docs/ui.md), LineChart.svelte + pure chart.ts
+  lib/ui/                     shared components (docs/ui.md)
 src/lib/text.ts                normalizeSearch (shared by importer and search)
-src/lib/age.ts                 ageOf, isStale (pure)
 messages/en.json, fr.json     Paraglide messages
 importer/                     dump importer (Bun)
-collector/                    Go module: cmd/collector, internal/limit (clock, limiter, backoff), internal/aodp (client, batching, retry), internal/store (SQL), internal/pass (priorities, pass loop, retention)
+collector/                    Go module (cmd/collector, internal/aodp, internal/store)
 drizzle/                      generated migrations
 docs/dumps.md                 dump fields the importer reads
 tests/fixtures/dumps/         trimmed dump sample
@@ -54,7 +49,7 @@ tests/support/                app and browser helpers for e2e
 tests/e2e/                    Playwright e2e (playwright-core from $PLAYWRIGHT_DIR)
 tests/acceptance/support/     shared acceptance helpers (not frozen)
 tests/acceptance/<story>/run.sh   acceptance tests (forge)
-scripts/                      check-i18n.ts, test-db.ts (test Postgres via initdb + pg_ctl), go-checks.sh
+scripts/                      check-i18n.ts, test-db.ts (test Postgres via initdb + pg_ctl)
 Dockerfile, docker/entrypoint.sh
 docker-compose.yml            production only, not used by the forge
 ```
@@ -72,14 +67,12 @@ docker-compose.yml            production only, not used by the forge
 ## Dependency rules
 
 - Pure modules in `src/lib/calc/` import nothing from `lib/server`, no `fetch`, no db. They receive data, return results.
-- Only `market` (collector) writes prices; the web app reads them. The collector is the only writer of `price_snapshots`, `price_history` and `gold_prices`. The web app writes only `builds` and `watchlist`. Only the importer writes `items`, `recipes`, `locations`; `game_constants` is loaded by the importer from `importer/game-constants.json`.
-- Pages call `lib/server/<module>` through `+page.server.ts` (loads and form actions); no SQL in routes.
+- Only `market` (collector) writes prices; the web app reads them. The web app writes only `builds` and `watchlist`. Only the importer writes `items`, `recipes`, `locations`; `game_constants` is loaded by the importer from `importer/game-constants.json`.
+- Pages call `lib/server/<module>` through `+page.server.ts`; no SQL in routes.
 - The Go collector uses plain SQL on tables owned by the Drizzle schema. Any schema change touching collector tables updates the collector's SQL in the same change, covered by a Go integration test against a test Postgres from `scripts/test-db.ts`.
 - `lib/server/<module>` functions take the db client as their first parameter; only routes and CLIs import `lib/server/db/index.ts`.
 - `lib/ui`, `lib/text.ts` and `lib/calc` never import `lib/server`.
-- Pages load data by calling `lib/server/<module>`, not by fetching `/api`, except where a spec says so. Exception: the item sheet's history chart fetches `/api/prices/history` client-side after render.
-- Other modules add watched items through `updateWatchlist` in `lib/server/market/watchlist.ts`, never by writing `watchlist` themselves.
-- The collector only talks to AODP through `internal/aodp`, and every request waits on the shared `internal/limit` limiter (all servers together).
+- Pages load data by calling `lib/server/<module>`, not by fetching `/api`, except where a spec says so.
 
 ## Data model
 
@@ -88,19 +81,16 @@ docker-compose.yml            production only, not used by the forge
 | items | item_id (text), tier (int 1–8), enchantment (int 0–4), category, subcategory, names (jsonb `{en, fr|null}`), search_names (jsonb `{en, fr}`, normalized lowercase without accents, fr falling back to en), stats (jsonb) | item_id |
 | recipes | item_id, variant (int), resources (jsonb `[{item_id, count}]`), output_count, craft_time, station | item_id + variant |
 | locations | location_id (AODP name, e.g. `Martlock`), names (jsonb), is_crafting_city (bool) | location_id |
-| price_snapshots | sell_price_min/max, buy_price_min/max and their dates (null = no data), item_id, location_id, quality (1–5), server, fetched_at (pass start) | item_id, location_id, quality, server, fetched_at |
+| price_snapshots | sell_price_min/max, buy_price_min/max and their dates, item_id, location_id, quality (1–5), server, fetched_at | item_id, location_id, quality, server, fetched_at |
 | price_history | avg_price, item_count, ts, scale (1, 6, 24 hours) | item_id, location_id, quality, server, ts, scale |
-| gold_prices | server, ts, price (int) | server, ts |
 | builds | slug, name, server, slots (jsonb), created_at | slug |
 | watchlist | item_id, location_id, priority (`high`/`normal`/`low`) | item_id, location_id |
 | game_constants | key, value (numeric), effective_from (date), source (url) | key, effective_from |
-| data_runs | kind (`import`/`collector`), finished_at, stats (jsonb; collector: `{requests, snapshots, history, gold, skippedBatches}`) | id |
+| data_runs | kind (`import`/`collector`), finished_at, stats (jsonb) | id |
 
 Every price/watchlist/recipe `item_id` and `location_id` is a foreign key. Enum-like text columns (`server`, `priority`, `kind`, `scale`, `quality`) have CHECK constraints. Enchanted variants are their own `items` rows (`T5_MAIN_SWORD@2`).
 
-Locations are seeded by the importer: Bridgewatch, Caerleon, Fort Sterling, Lymhurst, Martlock, Thetford, Brecilien (crafting cities) and Black Market (not a crafting city). The collector reads them from `locations`.
-
-Snapshots are written only when the four price dates differ from the latest row of the same key. Retention (collector, daily after 03:00 UTC): snapshots older than 14 days are thinned to the last per key and hour; older than 12 months are deleted. History and gold are upserted.
+Locations are seeded by the importer: Bridgewatch, Caerleon, Fort Sterling, Lymhurst, Martlock, Thetford, Brecilien (crafting cities) and Black Market (not a crafting city).
 
 ## Interfaces
 
@@ -108,12 +98,10 @@ Snapshots are written only when the four price dates differ from the latest row 
 - Errors: status 400 (validation), 404 (unknown id/slug), 429 (rate limit), 500; body `{ "code": "<snake_case>", "message": "<English text>" }`. The UI translates `code`.
 - Lists paginate with `limit` (default 20, max 100) and `offset`, and return `{ "items": [...], "total": n }`.
 - Item endpoints take `lang` (`en`|`fr`, default `en`).
-- Market endpoints: `GET /api/prices`, `GET /api/prices/history`, `GET /api/gold`, `GET`/`PUT /api/watchlist`. `server` defaults to the `server` cookie, then `DEFAULT_SERVER`.
 - Price responses are cached server-side 2 minutes. Write routes are rate-limited per IP (30/min).
 - Every screen's state lives in the URL query string.
 - UI messages are flat keys namespaced by prefix: `common_`, `market_`, `craft_`, `builds_`, `glossary_`.
 - Cookies: `lang` (explicit choice, wins over `Accept-Language` on `/`), `server`.
-- The collector logs one JSON object per line on stdout (`level`, `msg`, fields).
 
 ## Auth
 
@@ -127,29 +115,20 @@ None in v1.
 | `PORT` | `8080` | Web app |
 | `DEFAULT_SERVER` | `europe` | `europe`, `west`, `east` |
 | `STALE_AFTER_HOURS` | `6` | Staleness threshold |
-| `PRICE_CACHE_SECONDS` | `120` | Web price cache TTL; 0 disables (tests) |
 | `DUMPS_DIR` | `tests/fixtures/dumps` | Importer input (a checkout of ao-bin-dumps in production) |
-| `AODP_SERVERS` | `europe` | Collector: comma list of `europe`, `west`, `east` |
-| `AODP_BASE_URL_EUROPE` / `_WEST` / `_EAST` | `https://europe.albion-online-data.com` / `https://west.albion-online-data.com` / `https://east.albion-online-data.com` | Collector; tests point them at a fake |
 | `AODP_MAX_RPM` | `120` | Collector cap |
-| `AODP_MAX_PER_5MIN` | `250` | Collector cap per rolling 300 s |
-| `COLLECTOR_PASS_SECONDS` | `300` | Time between pass starts |
-| `COLLECTOR_ONCE` | unset | `1` = one pass then exit |
-| `COLLECTOR_PASSES` | `0` | Tests: run n passes then exit (0 = forever) |
-| `COLLECTOR_CLOCK_SCALE` | `1` | Tests: speeds up limiter windows, backoff and pass interval |
-| `COLLECTOR_ENABLED` | `1` | Entrypoint starts `build/collector` in the background |
 | START_POSTGRES | 1 | Entrypoint starts the bundled Postgres; 0 when DATABASE_URL points elsewhere (compose) |
 
 ## Deployment
 
-- One `Dockerfile` (Debian bookworm base) holding PostgreSQL 16, Bun, the built web app and the collector binary (built in a Go stage). `docker/entrypoint.sh` initialises the data directory on first start, starts Postgres, applies migrations, runs the importer on the bundled sample if `items` is empty, starts the collector in the background (`COLLECTOR_ENABLED=1`; if it exits, the entrypoint logs it and the web app keeps running) and the web app on `$PORT` (8080).
-- `GET /health` answers 200 `{"status":"ok"}` once the database answers. `GET /api/health` reports freshness (`lastImportAt`, `lastCollectorPassAt`, `staleAfterHours`).
+- One `Dockerfile` (Debian bookworm base) holding PostgreSQL 16, Bun, the built web app and the collector binary. `docker/entrypoint.sh` initialises the data directory on first start, starts Postgres, applies migrations, runs the importer on the bundled sample if `items` is empty, starts the collector (once it exists) and the web app on `$PORT` (8080).
+- `GET /health` answers 200 `{"status":"ok"}` once the database answers. `GET /api/health` reports freshness.
 - `docker-compose.yml` (web, collector, postgres) is kept for production; the forge never uses it.
 
 ## Testing
 
-- `make test`: `npm ci` if needed, `svelte-kit sync`, lint (eslint, prettier check, `svelte-check`), i18n key parity, `bun test src importer scripts`, then build and the e2e tests. Go steps (`go vet`, `gofmt -l`, `go test ./...`) run only when `collector/go.mod` exists. `scripts/go-checks.sh` gives `go test` a database through `TEST_DATABASE_URL`.
+- `make test`: `npm ci` if needed, `svelte-kit sync`, lint (eslint, prettier check, `svelte-check`), i18n key parity, `bun test src importer scripts`, then build and the e2e tests. Go steps (`go vet`, `gofmt -l`, `go test ./...`) run only when `collector/go.mod` exists.
 - Test databases come from `scripts/test-db.ts` (PostgreSQL 16 from the image via initdb + pg_ctl, free port, migrated).
-- `make build`: builds the web app (`build/`) and, when `collector/go.mod` exists, the collector binary (`build/collector`).
-- Tests never call AODP, GitHub or the render service: AODP is replayed from `tests/fixtures/aodp/` by a local fake server, dumps come from `tests/fixtures/dumps/`.
+- `make build`: builds the web app (`build/`) and the collector binary.
+- Tests never call AODP, GitHub or the render service: AODP is replayed from `tests/fixtures/aodp/`, dumps come from `tests/fixtures/dumps/`.
 - Acceptance tests live in `tests/acceptance/<story>/run.sh`; they start their own Postgres (initdb + pg_ctl) on a free port and the built app on a free port.

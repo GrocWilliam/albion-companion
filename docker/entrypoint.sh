@@ -4,8 +4,7 @@
 #      START_POSTGRES=0: use the external database at $DATABASE_URL (docker-compose.yml).
 #   2. apply the drizzle/ migrations (same code as `make migrate`), retrying while the database comes up;
 #   3. import $DUMPS_DIR (default: the bundled sample) only when `items` is empty;
-#   4. COLLECTOR_ENABLED=1 (default) and build/collector executable: run the collector in the background;
-#   5. exec the web app (bun build/index.js) on $PORT (default 8080).
+#   4. exec the web app (bun build/index.js) on $PORT (default 8080).
 set -euo pipefail
 
 APP_DIR=${APP_DIR:-/app}
@@ -15,7 +14,6 @@ PG_BIN=${PG_BIN:-/usr/lib/postgresql/16/bin}
 PG_USER=${PG_USER:-postgres}
 PG_DB=${PG_DB:-albion}
 PORT=${PORT:-8080}
-COLLECTOR_ENABLED=${COLLECTOR_ENABLED:-1}
 DUMPS_DIR=${DUMPS_DIR:-$APP_DIR/tests/fixtures/dumps}
 export APP_DIR PGDATA PORT DUMPS_DIR
 
@@ -64,15 +62,6 @@ done
 
 log "importing $DUMPS_DIR if items is empty"
 bun importer/index.ts --if-empty
-
-if [ "$COLLECTOR_ENABLED" = 1 ]; then
-  if [ -x build/collector ]; then
-    log "starting the collector"
-    ( rc=0; build/collector || rc=$?; log "collector exited with $rc" ) &
-  else
-    log "collector binary not found, skipped"
-  fi
-fi
 
 log "starting the web app on port $PORT"
 exec bun build/index.js
