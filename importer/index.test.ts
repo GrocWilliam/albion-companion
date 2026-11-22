@@ -49,3 +49,17 @@ test('the CLI with --if-empty skips the import when items has rows; without it, 
   expect(again.exitCode).toBe(0);
   expect(await importRuns()).toBe(before + 1);
 }, 60_000);
+
+test('parseConstants gives one-line errors and requires rrr_city_bonus', async () => {
+  const { parseConstants } = await import('./index');
+  const ok = { key: 'rrr_city_bonus', value: 0.367, effective_from: '2026-01-01', source: 'default' };
+  expect(parseConstants([ok], { Martlock: ['mace'] }).map((r) => r.key)).toEqual([
+    'rrr_city_bonus',
+    'city_bonus:Martlock:mace',
+  ]);
+  expect(() => parseConstants([{ ...ok, effective_from: 'nope' }], {})).toThrow(
+    /game-constants\.json is invalid: 0\.effective_from/,
+  );
+  expect(() => parseConstants([ok], { Martlock: [''] })).toThrow(/city-bonuses\.json is invalid/);
+  expect(() => parseConstants([], {})).toThrow(/no rrr_city_bonus/);
+});

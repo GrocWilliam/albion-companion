@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { connect, type Sql } from '../support/db.ts';
+import { cityBonusPairs, constantsFile } from '../support/game-constants.ts';
 import { fixtureDumps, formattedWithoutFrench, normalizeSearch } from '../support/dumps.ts';
 import {
   ALL_TABLES,
@@ -58,7 +59,7 @@ describe('given a migrated empty db, when make import runs with no DUMPS_DIR', (
     expect(counts.items).toBe(n);
     expect(counts.recipes).toBe(m);
     expect(counts.locations).toBe(8);
-    expect(counts.game_constants).toBe(0);
+    expect(counts.game_constants).toBe(constantsFile().length + cityBonusPairs().length);
     expect(counts.data_runs).toBe(1);
 
     const runs = await dataRuns(sql);

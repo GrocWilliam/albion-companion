@@ -7,7 +7,6 @@ import { inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../src/lib/server/db';
 import { dataRuns, gameConstants, items, locations, recipes } from '../src/lib/server/db/schema';
-import gameConstantsJson from './game-constants.json';
 import { LOCATIONS } from './locations';
 import { parseDumps } from './parse';
 
@@ -19,6 +18,65 @@ const gameConstantSchema = z.object({
   effective_from: z.iso.date(),
   source: z.string().nullable().optional(),
 });
+
+const cityBonusesSchema = z.record(z.string().min(1), z.array(z.string().min(1)));
+
+type ConstantRow = { key: string; value: string; effectiveFrom: string; source: string | null };
+
+/** One-line message for a zod failure: first issue's path and message. */
+function zodLine(file: string, e: z.ZodError): Error {
+  const i = e.issues[0];
+  const path = i?.path.join('.');
+  return new Error(`${file} is invalid: ${path ? `${path}: ` : ''}${i?.message ?? 'unknown error'}`);
+}
+
+/** Zod-checks the parsed contents of game-constants.json and city-bonuses.json; city pairs become `city_bonus:<city>:<category>` rows. */
+export function parseConstants(constantsRaw: unknown, bonusesRaw: unknown): ConstantRow[] {
+  const c = z.array(gameConstantSchema).safeParse(constantsRaw);
+  if (!c.success) throw zodLine('game-constants.json', c.error);
+  const b = cityBonusesSchema.safeParse(bonusesRaw);
+  if (!b.success) throw zodLine('city-bonuses.json', b.error);
+  const constants = c.data;
+  const bonuses = b.data;
+  const ref = constants.find((x) => x.key === 'rrr_city_bonus');
+  if (!ref) throw new Error('game-constants.json has no rrr_city_bonus entry');
+  const rows: ConstantRow[] = constants.map((x) => ({
+    key: x.key,
+    value: x.value,
+    effectiveFrom: x.effective_from,
+    source: x.source ?? null,
+  }));
+  for (const [city, categories] of Object.entries(bonuses)) {
+    for (const category of new Set(categories)) {
+      rows.push({
+        key: `city_bonus:${city}:${category}`,
+        value: '1',
+        effectiveFrom: ref.effective_from,
+        source: ref.source ?? null,
+      });
+    }
+  }
+  return rows;
+}
+
+async function readConstants(dir: string): Promise<ConstantRow[]> {
+  return parseConstants(
+    await readJson(join(dir, 'game-constants.json')),
+    await readJson(join(dir, 'city-bonuses.json')),
+  );
+}
+
+/** Upserts the game constants and city bonuses on (key, effective_from); runs on every importer run. */
+export async function loadConstants(tx: Pick<Db, 'insert'>, dir: string = import.meta.dir): Promise<void> {
+  const rows = await readConstants(dir);
+  await tx
+    .insert(gameConstants)
+    .values(rows)
+    .onConflictDoUpdate({
+      target: [gameConstants.key, gameConstants.effectiveFrom],
+      set: { value: sql`excluded.value`, source: sql`excluded.source` },
+    });
+}
 
 const CHUNK = 1000;
 const chunks = <T>(rows: T[]): T[][] => {
@@ -45,7 +103,7 @@ async function readJson(path: string): Promise<unknown> {
 export async function runImport({ dumpsDir, db }: { dumpsDir: string; db: Db }): Promise<ImportStats> {
   const itemsJson = await readJson(join(dumpsDir, 'items.json'));
   const formattedJson = await readJson(join(dumpsDir, 'formatted', 'items.json'));
-  const constants = z.array(gameConstantSchema).parse(gameConstantsJson);
+  await readConstants(import.meta.dir);
   const parsed = parseDumps(itemsJson, formattedJson);
 
   const itemRows = parsed.items.flatMap((i) => (i.tier === null ? [] : [{ ...i, tier: i.tier }]));
@@ -86,22 +144,7 @@ export async function runImport({ dumpsDir, db }: { dumpsDir: string; db: Db }):
         target: locations.locationId,
         set: { names: sql`excluded.names`, isCraftingCity: sql`excluded.is_crafting_city` },
       });
-    if (constants.length > 0) {
-      await tx
-        .insert(gameConstants)
-        .values(
-          constants.map((c) => ({
-            key: c.key,
-            value: c.value,
-            effectiveFrom: c.effective_from,
-            source: c.source ?? null,
-          })),
-        )
-        .onConflictDoUpdate({
-          target: [gameConstants.key, gameConstants.effectiveFrom],
-          set: { value: sql`excluded.value`, source: sql`excluded.source` },
-        });
-    }
+    await loadConstants(tx);
     await tx.insert(dataRuns).values({ kind: 'import', finishedAt: new Date(), stats });
   });
 
@@ -123,6 +166,7 @@ if (import.meta.main) {
   let code = 0;
   try {
     if (ifEmpty && (await hasItems(db))) {
+      await loadConstants(db);
       console.log('items already imported: import skipped');
     } else {
       const stats = await runImport({ dumpsDir: config.DUMPS_DIR, db });

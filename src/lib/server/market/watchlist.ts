@@ -77,3 +77,18 @@ export async function updateWatchlist(
     return { ok: true as const };
   });
 }
+
+/**
+ * Watches each known id in the 8 locations with priority `normal`; existing rows are left untouched
+ * (`on conflict do nothing`), so a priority is never lowered or raised. Unknown ids are skipped.
+ */
+export async function watchMissing(db: Db, itemIds: string[]): Promise<void> {
+  const ids = [...new Set(itemIds)];
+  if (!ids.length) return;
+  const known = (await db.select({ id: items.itemId }).from(items).where(inArray(items.itemId, ids))).map((r) => r.id);
+  if (!known.length) return;
+  const values = known.flatMap((itemId) =>
+    LOCATIONS.map((l) => ({ itemId, locationId: l.locationId, priority: 'normal' as const })),
+  );
+  await db.insert(watchlist).values(values).onConflictDoNothing();
+}

@@ -77,3 +77,37 @@ export async function itemWithoutRecipe(sql: Sql): Promise<string | undefined> {
     order by item_id limit 1`;
   return rows[0]?.item_id as string | undefined;
 }
+
+/** Sorted ids of the items that have at least one recipe row (read straight from the tables). */
+export async function itemIdsWithRecipe(sql: Sql): Promise<string[]> {
+  const rows = await sql`select i.item_id from items i
+    where exists (select 1 from recipes r where r.item_id = i.item_id) order by i.item_id`;
+  return rows.map((r) => r.item_id as string);
+}
+
+/** The first `limit` item ids of the items table, in id order (no filter). */
+export async function itemIdsInOrder(sql: Sql, limit: number): Promise<string[]> {
+  const rows = await sql`select item_id from items order by item_id limit ${limit}`;
+  return rows.map((r) => r.item_id as string);
+}
+
+/** The stored `names` of an item (en and fr, fr null when absent), or undefined when the item does not exist. */
+export async function storedNames(sql: Sql, id: string): Promise<{ en: string; fr: string | null } | undefined> {
+  const rows = await sql<{ names: { en: string; fr: string | null } }[]>`select names from items where item_id = ${id}`;
+  return rows[0]?.names;
+}
+
+/** getItemNames(db, ids, lang) from the catalog module, on the database at `url`. */
+export async function getItemNamesOf(url: string, ids: string[], lang: 'en' | 'fr'): Promise<Record<string, string>> {
+  const { createDb } = await import('../../../src/lib/server/db/index.ts');
+  const mod: Record<string, any> = await import('../../../src/lib/server/catalog/items.ts');
+  if (typeof mod.getItemNames !== 'function') {
+    throw new Error('src/lib/server/catalog/items.ts does not export getItemNames()');
+  }
+  const db = createDb(url);
+  try {
+    return (await mod.getItemNames(db, ids, lang)) as Record<string, string>;
+  } finally {
+    await db.$client.end({ timeout: 5 });
+  }
+}

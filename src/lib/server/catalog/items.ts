@@ -19,6 +19,7 @@ export type ItemSearch = {
   tier?: number;
   enchantment?: number;
   category?: string;
+  craftable?: boolean;
   lang: 'en' | 'fr';
   limit: number;
   offset: number;
@@ -41,6 +42,7 @@ export async function searchItems(db: Db, p: ItemSearch): Promise<{ items: ItemS
   if (p.tier !== undefined) conds.push(eq(items.tier, p.tier));
   if (p.enchantment !== undefined) conds.push(eq(items.enchantment, p.enchantment));
   if (p.category !== undefined) conds.push(eq(items.category, p.category));
+  if (p.craftable) conds.push(sql`exists (select 1 from ${recipes} where ${recipes.itemId} = ${items.itemId})`);
   const where = conds.length ? and(...conds) : undefined;
 
   const rows = await db
@@ -65,6 +67,16 @@ export async function searchItems(db: Db, p: ItemSearch): Promise<{ items: ItemS
     items: rows.map((r) => ({ ...r, icon: `https://render.albiononline.com/v1/item/${r.id}.png` })),
     total: count?.n ?? 0,
   };
+}
+
+/** Display name per known id (fr falls back to en); unknown ids are omitted. One query, none for an empty list. */
+export async function getItemNames(db: Db, ids: string[], lang: 'en' | 'fr'): Promise<Record<string, string>> {
+  if (ids.length === 0) return {};
+  const rows = await db
+    .select({ id: items.itemId, name: sql<string>`coalesce(${items.names}->>${lang}, ${items.names}->>'en')` })
+    .from(items)
+    .where(inArray(items.itemId, ids));
+  return Object.fromEntries(rows.map((r) => [r.id, r.name]));
 }
 
 export async function listCategories(db: Db): Promise<{ category: string; subcategories: string[] }[]> {

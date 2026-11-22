@@ -20,10 +20,11 @@ afterAll(async () => {
 }, 60_000);
 
 test('clicking the language switch on /en/builds goes to /fr/builds and stores lang=fr', async () => {
-  const context = await browser.newContext({ locale: 'en-US' });
+  const context = await browser.newContext({ locale: 'en-US', reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    page.setDefaultTimeout(5000);
+    // Generous: on a loaded CI box (acceptance shards each running make test) the click waited > 5 s for a stable link.
+    page.setDefaultTimeout(20_000);
     await page.goto(`${app.baseUrl}/en/builds`);
     await page.getByTestId('header-lang-switch').click();
     await page.waitForURL((url) => url.pathname === '/fr/builds');
@@ -32,4 +33,4 @@ test('clicking the language switch on /en/builds goes to /fr/builds and stores l
   } finally {
     await context.close();
   }
-}, 30_000);
+}, 60_000);

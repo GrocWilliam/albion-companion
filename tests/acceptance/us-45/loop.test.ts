@@ -19,6 +19,7 @@ import {
   insertSyntheticItems,
   locationIds,
   passFinishedLines,
+  passStartTimes,
   removeItemsWithPrefix,
   resetPriceData,
   runCollector,
@@ -95,11 +96,11 @@ describe('given T4_BAG (high), T5_MAIN_SWORD (normal) and T4_METALBAR (low) watc
     expect((await collectorRuns(sql)).length).toBe(6);
   });
 
-  test('then passes start every 10 simulated seconds (1/6 real s at scale 60): pass 6 starts at least 5 intervals after pass 1', () => {
-    const bag = requestsNaming(fake, 'T4_BAG', 'prices');
-    expect(bag.length).toBe(6);
-    // 5 intervals of 166.7 real ms, minus 50 ms of tolerance.
-    expect(bag[5].at - bag[0].at).toBeGreaterThanOrEqual(5 * (10_000 / 60) - 50);
+  test('then passes start every 10 simulated seconds: pass 6 starts at least 5 intervals (50 s on the collector clock) after pass 1', () => {
+    // Pass starts come from the collector's own log (not from when requests reached the fake), so load cannot skew them.
+    const starts = passStartTimes(run.lines);
+    expect(starts.length).toBe(6);
+    expect(starts[5] - starts[0]).toBeGreaterThanOrEqual(5 * 10_000 - 500);
   });
 
   test('when stdout is read, then each of the 6 passes has a JSON line with msg "pass finished" and the fields requests, snapshots, history, gold, skippedBatches', () => {

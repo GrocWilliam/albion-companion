@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "key": "market_tax_premium",
+    "value": 0.04,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "market_tax_standard",
+    "value": 0.08,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "order_setup_fee",
+    "value": 0.025,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "rrr_base",
+    "value": 0.152,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "rrr_city_bonus",
+    "value": 0.367,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "rrr_focus",
+    "value": 0.435,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "rrr_focus_city_bonus",
+    "value": 0.539,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "station_fee_factor",
+    "value": 0.1125,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "station_usage_fee_default",
+    "value": 400,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  },
+  {
+    "key": "low_volume_threshold",
+    "value": 10,
+    "effective_from": "2026-11-21",
+    "source": "default"
+  }
+]

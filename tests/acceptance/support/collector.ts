@@ -315,6 +315,15 @@ export async function priceRowCount(sql: Sql, table: 'price_snapshots' | 'price_
 // ---- #45: priorities, the pass loop, rate limits and retention ----
 
 /** The JSON stdout lines whose `msg` is `pass finished`, parsed, in order. */
+/**
+ * Pass start times on the collector's own clock, in epoch ms, one per `pass finished` line: the line's `time` minus its
+ * `seconds` (the time since the pass started, measured on the collector clock). Independent of when the fake AODP
+ * received requests, so a busy machine does not skew it.
+ */
+export function passStartTimes(lines: string[]): number[] {
+  return passFinishedLines(lines).map((l) => Date.parse(String(l.time)) - Number(l.seconds) * 1000);
+}
+
 export function passFinishedLines(lines: string[]): Record<string, unknown>[] {
   return lines.map(parseJsonObject).filter((o): o is Record<string, unknown> => o?.msg === 'pass finished');
 }

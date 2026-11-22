@@ -17,3 +17,6 @@ export function rateLimiter(limit: number, windowMs: number, now: () => number =
 
 /** Shared by every watchlist write: 30 per 60 s per client. */
 export const watchlistWriteLimiter = rateLimiter(30, 60_000);
+
+/** POST /api/craft/evaluate: 30 per 60 s per client IP. */
+export const craftEvaluateLimiter = rateLimiter(30, 60_000);

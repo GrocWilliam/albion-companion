@@ -33,7 +33,8 @@ describe('GET /fr/craft', () => {
     expect(textOf(page, 'header-nav-armory')).toBe('Armurerie');
     expect(textOf(page, 'header-nav-market')).toBe('Routes marchandes');
     expect(textOf(page, 'header-nav-forge')).toBe('Forge');
-    expect(textOf(page, 'craft-coming-soon')).toContain('Bientôt disponible');
+    expect(hasTestId(page, 'craft-item-input')).toBe(true);
+    expect(visibleText(page)).toMatch(/\bObjet\b/);
     expect(textOf(page, 'footer-aodp-credit')).toContain('Données de marché : Albion Online Data Project');
     expect(textOf(page, 'footer-disclaimer')).toContain("Albion Companion n'est pas affilié à Sandbox Interactive.");
     expect(hrefOf(page, 'footer-about-link')).toBe('/fr/about');

@@ -35,11 +35,14 @@ src/params/lang.ts             route matcher en|fr
 src/lib/server/config.ts       env vars parsed by Zod (never $env/* in lib/server, so Bun can import it)
   lib/server/db/schema.ts     Drizzle schema (all tables)
   lib/server/db/index.ts      db client
-  lib/server/<module>/        server-side queries per module (shell, catalog, market)
+  lib/server/<module>/        server-side queries per module (shell, catalog, market, crafting)
+  lib/server/crafting/        constants.ts (getGameConstants), data.ts (loadCraftData), evaluate.ts (evaluateCraftRequest), query.ts (zod)
   lib/server/cache.ts         in-process TTL cache (price responses)
   lib/server/rate-limit.ts    in-process per-key rate limiter (write routes and actions)
   lib/server/request.ts       serverFrom(cookies): server cookie, then DEFAULT_SERVER
-  lib/calc/                   pure modules: craft.ts, itemPower.ts (no network, no db)
+  lib/calc/                   pure modules: craft.ts (evaluateCraft), itemPower.ts (no network, no db, no clock: "now" is an input)
+importer/game-constants.json, importer/city-bonuses.json   game constants and city crafting bonuses (checked on the wiki)
+docs/game-constants.md        every constant: meaning, unit, formula, source
   lib/ui/                     shared components (docs/ui.md), LineChart.svelte + pure chart.ts
 src/lib/text.ts                normalizeSearch (shared by importer and search)
 src/lib/age.ts                 ageOf, isStale (pure)
@@ -72,7 +75,7 @@ docker-compose.yml            production only, not used by the forge
 ## Dependency rules
 
 - Pure modules in `src/lib/calc/` import nothing from `lib/server`, no `fetch`, no db. They receive data, return results.
-- Only `market` (collector) writes prices; the web app reads them. The collector is the only writer of `price_snapshots`, `price_history` and `gold_prices`. The web app writes only `builds` and `watchlist`. Only the importer writes `items`, `recipes`, `locations`; `game_constants` is loaded by the importer from `importer/game-constants.json`.
+- Only `market` (collector) writes prices; the web app reads them. The collector is the only writer of `price_snapshots`, `price_history` and `gold_prices`. The web app writes only `builds` and `watchlist`. Only the importer writes `items`, `recipes`, `locations`; `game_constants` is loaded by the importer from `importer/game-constants.json` and `importer/city-bonuses.json`, on every run.
 - Pages call `lib/server/<module>` through `+page.server.ts` (loads and form actions); no SQL in routes.
 - The Go collector uses plain SQL on tables owned by the Drizzle schema. Any schema change touching collector tables updates the collector's SQL in the same change, covered by a Go integration test against a test Postgres from `scripts/test-db.ts`.
 - `lib/server/<module>` functions take the db client as their first parameter; only routes and CLIs import `lib/server/db/index.ts`.
@@ -80,6 +83,9 @@ docker-compose.yml            production only, not used by the forge
 - Pages load data by calling `lib/server/<module>`, not by fetching `/api`, except where a spec says so. Exception: the item sheet's history chart fetches `/api/prices/history` client-side after render.
 - Other modules add watched items through `updateWatchlist` in `lib/server/market/watchlist.ts`, never by writing `watchlist` themselves.
 - The collector only talks to AODP through `internal/aodp`, and every request waits on the shared `internal/limit` limiter (all servers together).
+- `lib/calc` may import only other pure `src/lib` files (`age.ts`, `text.ts`); it never reads the clock or hard-codes a numeric game constant: values come from `game_constants` through its `data` argument.
+- `lib/server/crafting` reads prices only through `lib/server/market/prices.ts` and recipes and items through its own queries on catalog tables; it adds watched items only through `watchMissing`/`updateWatchlist` in `lib/server/market/watchlist.ts`.
+- Pages never fetch `/api/craft/evaluate`; `/<lang>/craft` calls `evaluateCraftRequest` from `+page.server.ts`.
 
 ## Data model
 
@@ -93,12 +99,14 @@ docker-compose.yml            production only, not used by the forge
 | gold_prices | server, ts, price (int) | server, ts |
 | builds | slug, name, server, slots (jsonb), created_at | slug |
 | watchlist | item_id, location_id, priority (`high`/`normal`/`low`) | item_id, location_id |
-| game_constants | key, value (numeric), effective_from (date), source (url) | key, effective_from |
+| game_constants | key, value (numeric), effective_from (date), source (wiki url or "default"); keys listed in docs/game-constants.md, plus city bonuses `city_bonus:<locationId>:<category or subcategory>` = 1. The value in force for a key is the row with the latest effective_from ≤ today | key, effective_from |
 | data_runs | kind (`import`/`collector`), finished_at, stats (jsonb; collector: `{requests, snapshots, history, gold, skippedBatches}`) | id |
 
 Every price/watchlist/recipe `item_id` and `location_id` is a foreign key. Enum-like text columns (`server`, `priority`, `kind`, `scale`, `quality`) have CHECK constraints. Enchanted variants are their own `items` rows (`T5_MAIN_SWORD@2`).
 
 Locations are seeded by the importer: Bridgewatch, Caerleon, Fort Sterling, Lymhurst, Martlock, Thetford, Brecilien (crafting cities) and Black Market (not a crafting city). The collector reads them from `locations`.
+
+Item value (station fee): `items.stats.itemvalue` from the dumps, else Σ count × item value of the variant-0 recipe resources, recursively; unknown → fee 0 with a `station_fee_unknown` warning. Crafting uses quality 1 prices and recipe variant 0.
 
 Snapshots are written only when the four price dates differ from the latest row of the same key. Retention (collector, daily after 03:00 UTC): snapshots older than 14 days are thinned to the last per key and hour; older than 12 months are deleted. History and gold are upserted.
 
@@ -109,6 +117,9 @@ Snapshots are written only when the four price dates differ from the latest row 
 - Lists paginate with `limit` (default 20, max 100) and `offset`, and return `{ "items": [...], "total": n }`.
 - Item endpoints take `lang` (`en`|`fr`, default `en`).
 - Market endpoints: `GET /api/prices`, `GET /api/prices/history`, `GET /api/gold`, `GET`/`PUT /api/watchlist`. `server` defaults to the `server` cookie, then `DEFAULT_SERVER`.
+- Crafting: `POST /api/craft/evaluate` (body = CraftInput without `now`, optional `server`) → `CraftResult`; 400 `invalid_body`/`recipe_cycle`, 404 `recipe_not_found`, 429 `rate_limited` (30/min per IP), 500 `constants_missing`. Not cached. Results never contain the request time, so identical inputs and data give identical bodies.
+- `GET /api/items` accepts `craftable=1` (items with a recipe).
+- Every importer run (including `--if-empty`) upserts `game-constants.json` and `city-bonuses.json`.
 - Price responses are cached server-side 2 minutes. Write routes are rate-limited per IP (30/min).
 - Every screen's state lives in the URL query string.
 - UI messages are flat keys namespaced by prefix: `common_`, `market_`, `craft_`, `builds_`, `glossary_`.

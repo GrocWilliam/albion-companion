@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { startTestDb } from '../../../../scripts/test-db';
 import { createDb } from '../db';
 import { items, recipes } from '../db/schema';
-import { getItem, listCategories, searchItems } from './items';
+import { getItem, getItemNames, listCategories, searchItems } from './items';
 import { itemsQuerySchema } from './query';
 
 let stop: () => Promise<void> | void;
@@ -48,7 +48,10 @@ test('listCategories', async () => {
 });
 
 test('query schema', () => {
-  expect(itemsQuerySchema.parse({})).toEqual({ lang: 'en', limit: 20, offset: 0 });
+  expect(itemsQuerySchema.parse({})).toEqual({ lang: 'en', limit: 20, offset: 0, craftable: false });
+  expect(itemsQuerySchema.parse({ craftable: '1' }).craftable).toBe(true);
+  expect(itemsQuerySchema.parse({ craftable: '0' }).craftable).toBe(false);
+  expect(itemsQuerySchema.safeParse({ craftable: 'yes' }).success).toBe(false);
   expect(itemsQuerySchema.safeParse({ tier: '9' }).success).toBe(false);
   expect(itemsQuerySchema.safeParse({ lang: 'de' }).success).toBe(false);
 });
@@ -68,4 +71,52 @@ test('getItem returns the sheet with recipes and localized resources', async () 
   expect(t5?.names.fr).toBeNull();
   expect(t5?.recipes).toEqual([]);
   expect(await getItem(db, 'NOPE', 'en')).toBeNull();
+});
+
+test('craftable keeps only items with a recipe, and total counts them', async () => {
+  await db.insert(items).values([
+    {
+      tier: 6,
+      enchantment: 0,
+      category: 'c',
+      subcategory: 's',
+      itemId: 'T6_CRAFT',
+      names: { en: 'Craft', fr: null },
+      searchNames: { en: 'craft', fr: 'craft' },
+    },
+    {
+      tier: 6,
+      enchantment: 0,
+      category: 'c',
+      subcategory: 's',
+      itemId: 'T6_RAW',
+      names: { en: 'Raw', fr: null },
+      searchNames: { en: 'raw', fr: 'raw' },
+    },
+  ]);
+  await db
+    .insert(recipes)
+    .values({ itemId: 'T6_CRAFT', variant: 0, resources: [{ item_id: 'T6_RAW', count: 1 }], outputCount: 1 });
+  const all = await searchItems(db, { ...base, tier: 6 });
+  expect(all.total).toBe(2);
+  const crafted = await searchItems(db, { ...base, tier: 6, craftable: true });
+  expect(crafted.items.map((i) => i.id)).toEqual(['T6_CRAFT']);
+  expect(crafted.total).toBe(1);
+  expect((await searchItems(db, { ...base, tier: 6, craftable: false })).total).toBe(2);
+});
+
+test('getItemNames: english, french with english fallback, unknown ids omitted, empty list', async () => {
+  await db.insert(items).values({
+    itemId: 'T7_NOFR',
+    tier: 7,
+    enchantment: 0,
+    category: 'c',
+    subcategory: 's',
+    names: { en: 'English only', fr: null },
+    searchNames: { en: 'english only', fr: 'english only' },
+  });
+  expect(await getItemNames(db, ['T4_BAG', 'NOPE'], 'en')).toEqual({ T4_BAG: 'Bag' });
+  expect(await getItemNames(db, ['T4_BAG', 'NOPE'], 'fr')).toEqual({ T4_BAG: 'Sac' });
+  expect(await getItemNames(db, ['T7_NOFR'], 'fr')).toEqual({ T7_NOFR: 'English only' });
+  expect(await getItemNames(db, [], 'en')).toEqual({});
 });

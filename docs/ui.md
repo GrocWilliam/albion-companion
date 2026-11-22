@@ -64,6 +64,39 @@ Every data screen has: loading (skeleton), empty (EmptyState with a themed line)
 - No hard-coded UI string: every text is a Paraglide message with a flat key namespaced by prefix: `common_`, `market_`, `craft_`, `builds_`, game terms `glossary_` (e.g. `common_nav_armory`, `glossary_category_<id>`).
 - `data-testid` naming: kebab-case `<page>-<element>` (e.g. `market-search-input`, `header-lang-switch`).
 
+## Forge (craft calculator)
+
+Page `/<lang>/craft`, the Forge ledger: costs go in (the form panel), profit comes out (the result below). Mobile-first: one column, the form panel on top, then the result. Server-rendered, so there is no loading state. The form is a GET form that disables its empty fields on submit (as on the market page), so the URL carries the view. A link reproduces the view, and the language switch keeps the query.
+
+Query parameters (all optional):
+
+- `item`: the item to craft, by id or by name text.
+- `batches` (default 1): number of crafts in the run.
+- `craftCity` (default Bridgewatch, the first crafting city): where the item is crafted; its crafting bonus and station follow it.
+- `buyCity`, `sellCity` (default `craftCity`): where resources are bought and where the output is sold.
+- `focus=1`: spend focus points on the craft.
+- `premium=1`: premium account bonus on.
+- `buy=instant|order`, `sell=instant|order` (default `instant`): buy resources from sell orders, or sell the output into buy orders, instantly; `order` uses the other side of the book.
+- `fee` (default 0): station usage fee, in silver per craft.
+- `craft=<id,id>`: intermediate item ids marked craft instead of buy, sorted; the rest of the tree is bought.
+
+Layout, top to bottom in the result:
+
+1. Summary: resource cost, station fee, revenue, profit per batch, profit per unit, margin %. Profit and loss use sign, colour and icon together (emerald / crimson).
+2. Stale banner: shown when any price used is older than the freshness threshold; the stale values are faded with their age.
+3. Warnings list: one line per problem (missing price, old price), each with its date.
+4. Crafting tree: each node shows name, quantity, unit cost and the date of its price. Intermediates have a buy/craft toggle link that rewrites `craft=`.
+5. Shopping list table: resource, quantity, cost per city; the cheapest city is marked with an icon and border, not colour alone.
+6. Constants version (`/about` shows the same value).
+
+States:
+
+- No `item`: the form only.
+- `item` text that is not a craftable id: a list of candidate items as links (one per match); no match: an empty state with a themed line.
+- Success: the result above.
+- Stale data: the stale banner, above the warnings.
+- Database or constants error: a crimson panel with the translated error code; the form stays shown; the page answers 200.
+
 ## Test ids
 
 Every later UI story uses these `data-testid` values.
@@ -74,5 +107,6 @@ Every later UI story uses these `data-testid` values.
 - Market: `market-search-input`, `market-filter-tier`, `market-filter-enchantment`, `market-filter-category`, `market-search-submit`, `market-results`, `market-result-row`, `market-result-count`, `market-empty`, `market-watchlist`, `market-watchlist-row`, `market-track-button`, `market-gold-link`, `market-gold-chart`, `market-period-select`
 - Item sheet: `item-icon`, `item-name`, `item-tier`, `item-enchantment`, `item-category`, `item-recipe`, `item-recipe-resource`, `item-no-recipe`, `market-price-table`, `market-price-row`, `market-price-age`, `market-quality-select`, `market-track-button`, `market-history-chart`, `market-period-select`, `market-scale-select`
 - About: `about-sources`, `about-aodp-credit`, `about-disclaimer`, `about-constants-version`
-- Coming soon: `builds-coming-soon`, `craft-coming-soon`
+- Coming soon: `builds-coming-soon`, `craft-coming-soon` (retired)
+- Forge: `craft-item-input`, `craft-batches`, `craft-city-select`, `craft-buy-city-select`, `craft-sell-city-select`, `craft-focus`, `craft-premium`, `craft-result`, `craft-profit`, `craft-margin`, `craft-stale-banner`, `craft-warning`, `craft-tree`, `craft-tree-toggle`, `craft-shopping-list`, `craft-constants-version`, `craft-item-option`, `craft-error`
 - Errors: `error-page`, `error-status`

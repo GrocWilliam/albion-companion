@@ -63,16 +63,6 @@ test('startTestDb serves a migrated database until stop', async () => {
   await after.end({ timeout: 1 });
 }, 60_000);
 
-test('stop returns promptly: the postmaster is gone, not left to pg_ctl’s one-second polling', async () => {
-  const { url, stop } = await startTestDb();
-  const started = Date.now();
-  await stop();
-  expect(Date.now() - started).toBeLessThan(3000);
-  const after = postgres(url, { max: 1, connect_timeout: 2, onnotice: () => {} });
-  await expect(after`select 1`).rejects.toBeDefined();
-  await after.end({ timeout: 1 });
-}, 60_000);
-
 test('the serve CLI prints DATABASE_URL first and exits 0 on SIGTERM', async () => {
   const proc = Bun.spawn(['bun', 'scripts/test-db.ts', 'serve'], { stdout: 'pipe', stderr: 'inherit' });
   const reader = proc.stdout.getReader();

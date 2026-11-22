@@ -25,6 +25,7 @@ attributes and `shopcategories` (the market category tree). The kind itself is n
 | `@shopcategory` | Market category | `"weapons"`, `"bags"`, `"armors"`, `"crafting"` | `category` |
 | `@shopsubcategory1` | Market subcategory | `"sword"`, `"bags"`, `"leather_armor"`, `"refinedresources"`, `"resources"` | `subcategory` |
 | `@craftingcategory` | Crafting category of the item | `"sword"`, `"bag"`, `"hide"` | recipe `station` (and kept in `stats`) |
+| `@itemvalue` | Item value, used for the station fee | `"1536"` | `stats.itemvalue` (see [game-constants.md](game-constants.md)) |
 | other `@` attributes | Raw stats | `"@itempower": "800"`, `"@weight": "7.6"`, `"@shopsubcategory2": "sword_sword"` | `stats`, key without `@`, value as the raw string (`{"itempower": "800"}`) |
 
 Nested elements other than `craftingrequirements` and `enchantments` (`craftingspelllist`, `SocketPreset`,

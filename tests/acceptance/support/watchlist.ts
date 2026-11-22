@@ -64,3 +64,8 @@ export async function seedWatched(sql: Sql, itemId: string, priority: 'high' | '
   await sql`insert into watchlist (item_id, location_id, priority)
     select ${itemId}, location_id, ${priority} from locations on conflict do nothing`;
 }
+
+/** Puts `itemId` in the watchlist table directly for one location only, with a priority. */
+export async function seedWatchedIn(sql: Sql, itemId: string, locationId: string, priority: 'high' | 'normal' | 'low') {
+  await sql`insert into watchlist (item_id, location_id, priority) values (${itemId}, ${locationId}, ${priority})`;
+}

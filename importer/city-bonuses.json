@@ -1,0 +1,9 @@
+{
+  "Bridgewatch": ["crossbow", "dagger", "cursestaff", "plate_helmet", "leather_shoes", "cloth_shoes", "plate_shoes"],
+  "Caerleon": ["gatherergear", "tools", "knuckles", "shapeshifterstaff", "offhand"],
+  "Fort Sterling": ["hammer", "spear", "holystaff", "plate_armor", "cloth_helmet", "leather_helmet"],
+  "Lymhurst": ["sword", "bow", "arcanestaff", "leather_helmet", "leather_shoes", "plate_helmet"],
+  "Martlock": ["axe", "quarterstaff", "froststaff", "plate_shoes", "offhand", "bags", "cloth_armor"],
+  "Thetford": ["mace", "naturestaff", "firestaff", "leather_armor", "cloth_helmet", "plate_armor"],
+  "Brecilien": ["cape", "bags", "cloth_armor", "leather_armor", "plate_armor", "food"]
+}
