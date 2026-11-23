@@ -33,3 +33,8 @@ export async function openPage(path: string, visit: Visit = {}): Promise<{ statu
   const lang = tag.match(/\slang\s*=\s*["']?([^"'\s>]+)/i)?.[1] ?? null;
   return { status: res.status, htmlLang: lang };
 }
+
+/** The raw HTML the server sends for `path` (before any client-side script runs). */
+export async function rawHtml(path: string, visit: Visit = {}): Promise<string> {
+  return (await get(path, visit)).text();
+}

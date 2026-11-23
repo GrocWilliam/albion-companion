@@ -37,6 +37,9 @@ src/lib/server/config.ts       env vars parsed by Zod (never $env/* in lib/serve
   lib/server/db/index.ts      db client
   lib/server/<module>/        server-side queries per module (shell, catalog, market, crafting)
   lib/server/crafting/        constants.ts (getGameConstants), data.ts (loadCraftData), evaluate.ts (evaluateCraftRequest), query.ts (zod)
+  lib/server/crafting/ranking.ts  rankCrafts: a category's recipes evaluated with evaluateCraft on one shared CraftData (loadCraftDataMany), cached
+  lib/server/market/gaps.ts    getPriceGaps: cheapest instant buy (crafting cities) vs best instant sell (all 8 locations), margin after tax, cached
+  lib/server/shell/constants.ts  getGameConstants (crafting/constants.ts re-exports it), getConstantsVersion
   lib/server/cache.ts         in-process TTL cache (price responses)
   lib/server/rate-limit.ts    in-process per-key rate limiter (write routes and actions)
   lib/server/request.ts       serverFrom(cookies): server cookie, then DEFAULT_SERVER
@@ -57,7 +60,7 @@ tests/support/                app and browser helpers for e2e
 tests/e2e/                    Playwright e2e (playwright-core from $PLAYWRIGHT_DIR)
 tests/acceptance/support/     shared acceptance helpers (not frozen)
 tests/acceptance/<story>/run.sh   acceptance tests (forge)
-scripts/                      check-i18n.ts, test-db.ts (test Postgres via initdb + pg_ctl), go-checks.sh
+scripts/                      check-i18n.ts, test-db.ts (test Postgres via initdb + pg_ctl), go-checks.sh, seed-ranking.ts + load-ranking.ts (ranking load test)
 Dockerfile, docker/entrypoint.sh
 docker-compose.yml            production only, not used by the forge
 ```
@@ -86,6 +89,9 @@ docker-compose.yml            production only, not used by the forge
 - `lib/calc` may import only other pure `src/lib` files (`age.ts`, `text.ts`); it never reads the clock or hard-codes a numeric game constant: values come from `game_constants` through its `data` argument.
 - `lib/server/crafting` reads prices only through `lib/server/market/prices.ts` and recipes and items through its own queries on catalog tables; it adds watched items only through `watchMissing`/`updateWatchlist` in `lib/server/market/watchlist.ts`.
 - Pages never fetch `/api/craft/evaluate`; `/<lang>/craft` calls `evaluateCraftRequest` from `+page.server.ts`.
+- `game_constants` is read only through `getGameConstants` in `lib/server/shell/constants.ts` (`crafting/constants.ts` re-exports it); `market` and `crafting` both use it.
+- Every craft profit, including the ranking, comes from `evaluateCraft`; no other module computes a craft profit.
+- Test scripts (`scripts/seed-ranking.ts`) may write any table of a throwaway test database; the writer rules above apply to the app, collector and importer.
 
 ## Data model
 
@@ -125,6 +131,9 @@ Snapshots are written only when the four price dates differ from the latest row 
 - UI messages are flat keys namespaced by prefix: `common_`, `market_`, `craft_`, `builds_`, `glossary_`.
 - Cookies: `lang` (explicit choice, wins over `Accept-Language` on `/`), `server`.
 - The collector logs one JSON object per line on stdout (`level`, `msg`, fields).
+- `GET /api/craft/ranking?category=&craftCity=&sort=profit|margin&focus=&premium=&buyStrategy=&sellStrategy=&server=&lang=&limit=&offset=` → `{items: [{itemId, name, profitPerBatch, profitPerUnit, margin, stale, warnings}], total, constantsVersion}`; null sort values last by name; 400 `invalid_query`, 500 `constants_missing`; unknown category = empty list. Loaded with one query per kind of data (recipes, items, prices, volumes, constants).
+- `GET /api/prices/gaps?item=|category=&quality=&premium=&server=&lang=&limit=&offset=` → `{items: [{itemId, name, buyCity, buyPrice, buyDate, sellCity, sellPrice, sellDate, margin, marginPct, stale}], total}`; exactly one of `item`/`category`, else 400 `invalid_query`; positive margins only, by margin descending.
+- Ranking and gaps responses are cached server-side `PRICE_CACHE_SECONDS` per parameter set (pagination excluded); pages `/<lang>/craft/ranking` and `/<lang>/market/routes` call `rankCrafts`/`getPriceGaps` from `+page.server.ts`.
 
 ## Auth
 
@@ -164,3 +173,4 @@ None in v1.
 - `make build`: builds the web app (`build/`) and, when `collector/go.mod` exists, the collector binary (`build/collector`).
 - Tests never call AODP, GitHub or the render service: AODP is replayed from `tests/fixtures/aodp/` by a local fake server, dumps come from `tests/fixtures/dumps/`.
 - Acceptance tests live in `tests/acceptance/<story>/run.sh`; they start their own Postgres (initdb + pg_ctl) on a free port and the built app on a free port.
+- `make test` ends with `make load`: `scripts/load-ranking.ts` seeds 2,000 craftable items of one category (`scripts/seed-ranking.ts`) on a test database, starts the built app and fails when the p95 of 50 warm `/api/craft/ranking` requests reaches 300 ms.

@@ -3,7 +3,7 @@ SHELL := /bin/bash
 # Bun, Go and the PostgreSQL 16 binaries come from the CI image, on PATH: nothing here installs them.
 BIN := node_modules/.bin
 
-.PHONY: deps paraglide i18n lint unit go e2e test build dev migrate db-generate import
+.PHONY: deps paraglide i18n lint unit go e2e test build dev migrate db-generate import load
 
 # npm ci only when node_modules is missing or older than package-lock.json
 # (npm writes node_modules/.package-lock.json on every install).
@@ -38,7 +38,7 @@ go:
 e2e: build
 	bun test tests/e2e
 
-test: deps i18n lint unit go e2e
+test: deps i18n lint unit go e2e load
 
 # Web build only (the Dockerfile's build stage has no Go; its collector stage builds the binary).
 build-web: deps
@@ -61,3 +61,7 @@ db-generate: deps
 # Loads the dumps in $DUMPS_DIR (default tests/fixtures/dumps) into $DATABASE_URL (idempotent).
 import: deps
 	bun run importer/index.ts
+
+# Ranking load test: p95 of GET /api/craft/ranking on 2,000 items must stay under 300 ms (LOAD_P95_LIMIT_MS).
+load: build
+	bun scripts/load-ranking.ts

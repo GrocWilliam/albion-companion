@@ -11,6 +11,8 @@ export type Visitor = {
   waitForPath: (path: string) => Promise<void>;
   headerText: (testid: string) => Promise<string>;
   chooseServer: (value: string) => Promise<void>;
+  /** The value of <body data-hydrated> (null when absent): "true" once the root layout has hydrated. */
+  hydrated: () => Promise<string | null>;
   shownServer: () => Promise<string>;
   cookie: (name: string) => Promise<string | undefined>;
   /** data-testids of the focused elements while pressing Tab `presses` times from the top of the page. */
@@ -34,17 +36,35 @@ export async function startBrowser() {
     page.setDefaultTimeout(5000);
     page.setDefaultNavigationTimeout(10000);
     const tid = (id: string) => page.getByTestId(id);
+    // Hydration finishes after the server-rendered HTML loads: an event handler set before that is not attached yet.
+    // The root layout marks <body data-hydrated="true"> once it has hydrated; nothing is clicked or chosen before.
+    const waitHydrated = async () => {
+      await page.waitForSelector('body[data-hydrated="true"]', { state: 'attached', timeout: 10_000 });
+    };
     return {
-      open: async (path) => void (await page.goto(baseUrl() + path)),
-      reload: async () => void (await page.reload()),
+      open: async (path) => {
+        await page.goto(baseUrl() + path);
+        await waitHydrated();
+      },
+      reload: async () => {
+        await page.reload();
+        await waitHydrated();
+      },
+      hydrated: () => page.getAttribute('body', 'data-hydrated'),
       path: () => {
         const u = new URL(page.url());
         return u.pathname + u.search;
       },
-      clickLangSwitch: () => tid('header-lang-switch').click(),
+      clickLangSwitch: async () => {
+        await waitHydrated();
+        await tid('header-lang-switch').click();
+      },
       waitForPath: (path) => page.waitForURL((u: URL) => u.pathname + u.search === path),
       headerText: async (id) => (await tid(id).innerText()).trim(),
-      chooseServer: async (value) => void (await tid('header-server-select').selectOption(value)),
+      chooseServer: async (value) => {
+        await waitHydrated();
+        await tid('header-server-select').selectOption(value);
+      },
       shownServer: () => tid('header-server-select').inputValue(),
       cookie: async (name) => (await context.cookies()).find((c: { name: string }) => c.name === name)?.value,
       tabStops: async (presses) => {

@@ -62,3 +62,22 @@ export type HistoryQuery = z.infer<typeof historyQuerySchema>;
 
 export const goldQuerySchema = range.transform(resolveRange);
 export type GoldQuery = z.infer<typeof goldQuerySchema>;
+
+const bool = z.enum(['0', '1', 'true', 'false']).transform((v) => v === '1' || v === 'true');
+
+export const gapsQuerySchema = z
+  .object({
+    item: z.string().min(1).max(100).optional(),
+    category: z.string().min(1).max(100).optional(),
+    quality: z.coerce.number().int().min(1).max(5).default(1),
+    premium: bool.default(false),
+    server: z.enum(SERVERS).optional(),
+    lang: z.enum(['en', 'fr']).default('en'),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    offset: z.coerce.number().int().min(0).default(0),
+  })
+  .refine((v) => (v.item === undefined) !== (v.category === undefined), {
+    message: 'exactly one of item or category is required',
+    path: ['item'],
+  });
+export type GapsQuery = z.infer<typeof gapsQuerySchema>;

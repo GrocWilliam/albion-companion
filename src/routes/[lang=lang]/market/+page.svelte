@@ -56,6 +56,13 @@
     >
       {m.market_gold_link()}
     </a>
+    <a
+      href="/{params.lang}/market/routes"
+      data-testid="market-routes-link"
+      class="inline-flex min-h-11 items-center text-mist hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+    >
+      {m.market_routes_link()}
+    </a>
     <!-- eslint-enable svelte/no-navigation-without-resolve -->
   </div>
 

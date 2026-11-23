@@ -51,7 +51,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (served && (await served.terminate(10_000)) === null) served.kill();
-});
+}, 30_000);
 
 const server = (): string => {
   if (setupError || !serverUrl) throw new Error(`test database setup failed: ${setupError}`);
@@ -109,7 +109,7 @@ describe('make migrate on a database migrated to 0000 that holds imported items'
 
   afterAll(async () => {
     await upgradeSql?.end({ timeout: 5 });
-  });
+  }, 30_000);
 
   const ready = (): Sql => {
     if (setupFailure || !upgradeSql) throw new Error(`0000 database setup failed: ${setupFailure}`);

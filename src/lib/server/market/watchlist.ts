@@ -85,10 +85,19 @@ export async function updateWatchlist(
 export async function watchMissing(db: Db, itemIds: string[]): Promise<void> {
   const ids = [...new Set(itemIds)];
   if (!ids.length) return;
-  const known = (await db.select({ id: items.itemId }).from(items).where(inArray(items.itemId, ids))).map((r) => r.id);
-  if (!known.length) return;
-  const values = known.flatMap((itemId) =>
-    LOCATIONS.map((l) => ({ itemId, locationId: l.locationId, priority: 'normal' as const })),
-  );
-  await db.insert(watchlist).values(values).onConflictDoNothing();
+  // One statement: known ids only (the select skips unknown ones), every location, existing rows untouched.
+  await db.execute(sql`
+    insert into watchlist (item_id, location_id, priority)
+    select i.item_id, l.location_id, 'normal'
+    from items i
+    cross join (values ${sql.join(
+      LOCATIONS.map((l) => sql`(${l.locationId}::text)`),
+      sql`, `,
+    )}) as l(location_id)
+    where i.item_id in (${sql.join(
+      ids.map((id) => sql`${id}`),
+      sql`, `,
+    )})
+    on conflict do nothing
+  `);
 }

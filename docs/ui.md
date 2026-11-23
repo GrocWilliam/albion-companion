@@ -43,6 +43,7 @@ Armory links to `/<lang>/builds`, Trade Routes to `/<lang>/market`, Forge to `/<
 | `/about` | Sources, AODP credit, non-affiliation notice, constants version | foundation |
 | `/market` | Item search; later watchlist and city comparison | foundation, market |
 | `/market/gold` | Gold price curve over a period (`?period=` 24h, 7d or 30d; default 7d), linked from `/market` | market |
+| `/market/routes` | Trade routes: city price gaps for an item or category, linked from `/market` | market |
 | `/market/[itemId]` | Item sheet (icon, names, tier, recipe); later prices and history | foundation, market |
 | `/craft`, `/craft/ranking` | Craft calculator, ranking | crafting |
 | `/builds`, `/builds/[slug]`, `/builds/compare` | Build list, editor, comparison | builds |
@@ -105,8 +106,10 @@ Every later UI story uses these `data-testid` values.
 - Footer: `footer-aodp-credit`, `footer-disclaimer`, `footer-about-link`
 - Home: `home-card-armory`, `home-card-market`, `home-card-forge`, `home-freshness`, `home-recent-items`, `home-recent-item`, `home-recent-empty`
 - Market: `market-search-input`, `market-filter-tier`, `market-filter-enchantment`, `market-filter-category`, `market-search-submit`, `market-results`, `market-result-row`, `market-result-count`, `market-empty`, `market-watchlist`, `market-watchlist-row`, `market-track-button`, `market-gold-link`, `market-gold-chart`, `market-period-select`
+- Trade routes: `routes-input`, `routes-table`, `routes-row`, `routes-empty`, `routes-error`, `market-routes-link`
 - Item sheet: `item-icon`, `item-name`, `item-tier`, `item-enchantment`, `item-category`, `item-recipe`, `item-recipe-resource`, `item-no-recipe`, `market-price-table`, `market-price-row`, `market-price-age`, `market-quality-select`, `market-track-button`, `market-history-chart`, `market-period-select`, `market-scale-select`
 - About: `about-sources`, `about-aodp-credit`, `about-disclaimer`, `about-constants-version`
 - Coming soon: `builds-coming-soon`, `craft-coming-soon` (retired)
 - Forge: `craft-item-input`, `craft-batches`, `craft-city-select`, `craft-buy-city-select`, `craft-sell-city-select`, `craft-focus`, `craft-premium`, `craft-result`, `craft-profit`, `craft-margin`, `craft-stale-banner`, `craft-warning`, `craft-tree`, `craft-tree-toggle`, `craft-shopping-list`, `craft-constants-version`, `craft-item-option`, `craft-error`
+- Ranking: `ranking-category-select`, `ranking-city-select`, `ranking-sort-select`, `ranking-table`, `ranking-row`, `ranking-empty`
 - Errors: `error-page`, `error-status`

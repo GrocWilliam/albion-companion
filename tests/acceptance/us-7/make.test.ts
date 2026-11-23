@@ -9,7 +9,9 @@ describe('make e2e', () => {
     const lines = dry.stdout.toString().split('\n').filter(Boolean);
     expect(dry.exitCode).toBe(0);
     expect(lines.some((l) => /e2e/.test(l))).toBe(true);
-    expect(/e2e/.test(lines[lines.length - 1])).toBe(true);
+    // e2e runs last, except for the load step (#106) that follows it
+    const tail = /load-ranking/.test(lines[lines.length - 1]) ? lines.slice(0, -1) : lines;
+    expect(/e2e/.test(tail[tail.length - 1])).toBe(true);
     expect(existsSync(`${ROOT}/tests/support/browser.ts`)).toBe(true);
     expect(existsSync(`${ROOT}/tests/support/app.ts`)).toBe(true);
     const e2e = new Bun.Glob('tests/e2e/*.e2e.test.ts');

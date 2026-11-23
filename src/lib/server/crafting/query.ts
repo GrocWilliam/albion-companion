@@ -72,3 +72,57 @@ export function parseCraftPageQuery(params: URLSearchParams) {
     cities: { crafting: CRAFTING_CITIES as string[], all: ALL_CITIES as string[] },
   };
 }
+
+const bool = z.enum(['0', '1', 'true', 'false']).transform((v) => v === '1' || v === 'true');
+
+/** Query of GET /api/craft/ranking; unknown parameters are rejected. */
+export const rankingQuerySchema = z
+  .object({
+    category: z.string().min(1).max(100),
+    craftCity: z.enum(CRAFTING_CITIES).default('Bridgewatch'),
+    sort: z.enum(['profit', 'margin']).default('profit'),
+    focus: bool.default(false),
+    premium: bool.default(false),
+    buyStrategy: strategy,
+    sellStrategy: strategy,
+    server: z.enum(SERVERS).optional(),
+    lang: z.enum(['en', 'fr']).default('en'),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    offset: z.coerce.number().int().min(0).default(0),
+  })
+  .strict();
+
+/** A parsed ranking query without the server (resolved by the endpoint). */
+export type RankingParams = Omit<z.output<typeof rankingQuerySchema>, 'server'>;
+
+const rankingPageField = {
+  category: z.string().trim().min(1).max(100),
+  craftCity: z.enum(CRAFTING_CITIES),
+  sort: z.enum(['profit', 'margin']),
+  buyStrategy: z.enum(['instant', 'order']),
+  sellStrategy: z.enum(['instant', 'order']),
+  offset: z.coerce.number().int().min(0).max(1_000_000),
+} as const;
+
+/** The ranking page query: each invalid parameter falls back to its default, the others are kept. */
+export function parseRankingPageQuery(params: URLSearchParams) {
+  const pick = <K extends keyof typeof rankingPageField>(
+    key: K,
+  ): z.output<(typeof rankingPageField)[K]> | undefined => {
+    const raw = params.get(key);
+    if (raw === null || raw === '') return undefined;
+    const r = rankingPageField[key].safeParse(raw);
+    return r.success ? (r.data as z.output<(typeof rankingPageField)[K]>) : undefined;
+  };
+  return {
+    category: pick('category') ?? '',
+    craftCity: pick('craftCity') ?? 'Bridgewatch',
+    sort: pick('sort') ?? 'profit',
+    focus: params.get('focus') === '1',
+    premium: params.get('premium') === '1',
+    buyStrategy: pick('buyStrategy') ?? 'instant',
+    sellStrategy: pick('sellStrategy') ?? 'instant',
+    offset: pick('offset') ?? 0,
+    cities: CRAFTING_CITIES as string[],
+  };
+}

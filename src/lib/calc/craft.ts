@@ -124,7 +124,7 @@ export function round2(x: number): number {
 
 const roundOrNull = (x: number | null): number | null => (x === null ? null : round2(x));
 
-function readConstants(data: CraftData): Record<ConstantKey, number> {
+function readConstants(data: Pick<CraftData, 'constants'>): Record<ConstantKey, number> {
   const out = {} as Record<ConstantKey, number>;
   for (const key of CONSTANT_KEYS) {
     const c = data.constants[key];
@@ -134,6 +134,17 @@ function readConstants(data: CraftData): Record<ConstantKey, number> {
     out[key] = c.value;
   }
   return out;
+}
+
+/** The newest `effectiveFrom` of the required constants; throws `constants_missing` when one is missing. */
+export function constantsVersionOf(data: Pick<CraftData, 'constants'>): string {
+  readConstants(data);
+  let version = '';
+  for (const key of CONSTANT_KEYS) {
+    const from = data.constants[key].effectiveFrom;
+    if (from > version) version = from;
+  }
+  return version;
 }
 
 /** True for resources that never return (artefacts, tokens). */
@@ -351,11 +362,7 @@ export function evaluateCraft(input: CraftInput, data: CraftData): CraftResult {
   };
 
   const times = (x: number | null) => (x === null ? null : round2(x * batches));
-  let constantsVersion = '';
-  for (const key of CONSTANT_KEYS) {
-    const from = data.constants[key].effectiveFrom;
-    if (from > constantsVersion) constantsVersion = from;
-  }
+  const constantsVersion = constantsVersionOf(data);
 
   return {
     itemId: input.itemId,

@@ -1,6 +1,6 @@
 // Item search and categories. Functions take the db client first (docs/architecture.md).
 import { and, asc, eq, inArray, sql, type SQL } from 'drizzle-orm';
-import { normalizeSearch } from '$lib/text';
+import { normalizeSearch } from '../../text';
 import type { Db } from '../db';
 import { items, recipes, type LocalizedName } from '../db/schema';
 
