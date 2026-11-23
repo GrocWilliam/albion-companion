@@ -13,7 +13,7 @@ describe('GET /en/builds', () => {
     expect(textOf(page, 'header-nav-armory')).toBe('Armory');
     expect(textOf(page, 'header-nav-market')).toBe('Trade Routes');
     expect(textOf(page, 'header-nav-forge')).toBe('Forge');
-    expect(textOf(page, 'builds-coming-soon')).toContain('Coming soon');
+    expect(textOf(page, 'builds-new')).toContain('New build');
     expect(textOf(page, 'footer-aodp-credit')).toContain('Market data by the Albion Online Data Project');
     expect(textOf(page, 'footer-disclaimer')).toContain('Albion Companion is not affiliated with Sandbox Interactive.');
     expect(hrefOf(page, 'footer-about-link')).toBe('/en/about');

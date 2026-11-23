@@ -5985,6 +5985,73 @@
         },
         "AudioInfo": {
           "@name": "LEATHER_ARMOR"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "800",
+              "@durability": "16200",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2500",
+                "craftresource": {
+                  "@uniquename": "T4_LEATHER_LEVEL1",
+                  "@enchantmentlevel": "1",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "900",
+              "@durability": "21600",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4100",
+                "craftresource": {
+                  "@uniquename": "T4_LEATHER_LEVEL2",
+                  "@enchantmentlevel": "2",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "5700",
+                "craftresource": {
+                  "@uniquename": "T4_LEATHER_LEVEL3",
+                  "@enchantmentlevel": "3",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
         }
       },
       {
@@ -6056,6 +6123,73 @@
         },
         "AudioInfo": {
           "@name": "LEATHER_ARMOR"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "900",
+              "@durability": "24300",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2900",
+                "craftresource": {
+                  "@uniquename": "T5_LEATHER_LEVEL1",
+                  "@enchantmentlevel": "1",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1000",
+              "@durability": "32400",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4900",
+                "craftresource": {
+                  "@uniquename": "T5_LEATHER_LEVEL2",
+                  "@enchantmentlevel": "2",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1100",
+              "@durability": "40500",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "6900",
+                "craftresource": {
+                  "@uniquename": "T5_LEATHER_LEVEL3",
+                  "@enchantmentlevel": "3",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
         }
       },
       {
@@ -6127,6 +6261,1636 @@
         },
         "AudioInfo": {
           "@name": "LEATHER_ARMOR"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "1000",
+              "@durability": "36450",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "3300",
+                "craftresource": {
+                  "@uniquename": "T6_LEATHER_LEVEL1",
+                  "@enchantmentlevel": "1",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1100",
+              "@durability": "48600",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "5700",
+                "craftresource": {
+                  "@uniquename": "T6_LEATHER_LEVEL2",
+                  "@enchantmentlevel": "2",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1200",
+              "@durability": "60750",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "8100",
+                "craftresource": {
+                  "@uniquename": "T6_LEATHER_LEVEL3",
+                  "@enchantmentlevel": "3",
+                  "@count": "16"
+                }
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T4_OFF_SHIELD",
+        "@slottype": "offhand",
+        "@shopcategory": "offhand",
+        "@shopsubcategory1": "shield",
+        "@tier": "4",
+        "@maxqualitylevel": "5",
+        "@itempower": "700",
+        "@weight": "3.8",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "0",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0",
+        "@crowdcontrolresistance": "0",
+        "@physicalarmor": "0",
+        "@magicresistance": "0",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccooldownreduction": "0",
+        "@magiccasttimereduction": "0",
+        "@healbonus": "0",
+        "@durability": "10800",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "offhand",
+        "@uicraftsoundstart": "Play_ui_action_craft_metal_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_metal_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "shield",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "shield_shield",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1200",
+          "craftresource": [
+            {
+              "@uniquename": "T4_METALBAR",
+              "@count": "4"
+            },
+            {
+              "@uniquename": "T4_LEATHER",
+              "@count": "4"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "METAL"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "800",
+              "@durability": "16200",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2500",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_METALBAR_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "900",
+              "@durability": "21600",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_METALBAR_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_METALBAR_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T5_OFF_SHIELD",
+        "@slottype": "offhand",
+        "@shopcategory": "offhand",
+        "@shopsubcategory1": "shield",
+        "@tier": "5",
+        "@maxqualitylevel": "5",
+        "@itempower": "800",
+        "@weight": "4.3",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "0",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0",
+        "@crowdcontrolresistance": "0",
+        "@physicalarmor": "0",
+        "@magicresistance": "0",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccooldownreduction": "0",
+        "@magiccasttimereduction": "0",
+        "@healbonus": "0",
+        "@durability": "13500",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "offhand",
+        "@uicraftsoundstart": "Play_ui_action_craft_metal_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_metal_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "shield",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "shield_shield",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1350",
+          "craftresource": [
+            {
+              "@uniquename": "T5_METALBAR",
+              "@count": "4"
+            },
+            {
+              "@uniquename": "T5_LEATHER",
+              "@count": "4"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "METAL"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "900",
+              "@durability": "20250",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_METALBAR_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_METALBAR_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1100",
+              "@durability": "33750",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "6900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_METALBAR_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T6_OFF_SHIELD",
+        "@slottype": "offhand",
+        "@shopcategory": "offhand",
+        "@shopsubcategory1": "shield",
+        "@tier": "6",
+        "@maxqualitylevel": "5",
+        "@itempower": "900",
+        "@weight": "4.8",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "0",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0",
+        "@crowdcontrolresistance": "0",
+        "@physicalarmor": "0",
+        "@magicresistance": "0",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccooldownreduction": "0",
+        "@magiccasttimereduction": "0",
+        "@healbonus": "0",
+        "@durability": "16200",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "offhand",
+        "@uicraftsoundstart": "Play_ui_action_craft_metal_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_metal_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "shield",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "shield_shield",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1500",
+          "craftresource": [
+            {
+              "@uniquename": "T6_METALBAR",
+              "@count": "4"
+            },
+            {
+              "@uniquename": "T6_LEATHER",
+              "@count": "4"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "METAL"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "1000",
+              "@durability": "24300",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "3300",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_METALBAR_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1100",
+              "@durability": "32400",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_METALBAR_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1200",
+              "@durability": "40500",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "8100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_METALBAR_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "4"
+                  },
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "4"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T4_HEAD_LEATHER_SET1",
+        "@slottype": "head",
+        "@shopcategory": "armors",
+        "@shopsubcategory1": "leather_helmet",
+        "@tier": "4",
+        "@maxqualitylevel": "5",
+        "@itempower": "700",
+        "@weight": "2.5",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@physicalspelldamagebonus": "0.2",
+        "@magicspelldamagebonus": "0.2",
+        "@healbonus": "0.2",
+        "@physicalattackdamagebonus": "0.2",
+        "@magicattackdamagebonus": "0.2",
+        "@bonusccdurationvsplayers": "0.2",
+        "@bonusccdurationvsmobs": "0.2",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "1.5",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0.06",
+        "@magiccooldownreduction": "0",
+        "@physicalarmor": "54",
+        "@magicresistance": "54",
+        "@crowdcontrolresistance": "15",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccasttimereduction": "0",
+        "@attackspeedbonus": "0",
+        "@movespeedbonus": "0",
+        "@energycostreduction": "0",
+        "@durability": "10800",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "head",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "leather_helmet",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "helmets_leather_set1",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1200",
+          "craftresource": [
+            {
+              "@uniquename": "T4_LEATHER",
+              "@count": "8"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "800",
+              "@durability": "16200",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2500",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "900",
+              "@durability": "21600",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T5_HEAD_LEATHER_SET1",
+        "@slottype": "head",
+        "@shopcategory": "armors",
+        "@shopsubcategory1": "leather_helmet",
+        "@tier": "5",
+        "@maxqualitylevel": "5",
+        "@itempower": "800",
+        "@weight": "2.8",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@physicalspelldamagebonus": "0.2",
+        "@magicspelldamagebonus": "0.2",
+        "@healbonus": "0.2",
+        "@physicalattackdamagebonus": "0.2",
+        "@magicattackdamagebonus": "0.2",
+        "@bonusccdurationvsplayers": "0.2",
+        "@bonusccdurationvsmobs": "0.2",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "1.5",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0.06",
+        "@magiccooldownreduction": "0",
+        "@physicalarmor": "54",
+        "@magicresistance": "54",
+        "@crowdcontrolresistance": "15",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccasttimereduction": "0",
+        "@attackspeedbonus": "0",
+        "@movespeedbonus": "0",
+        "@energycostreduction": "0",
+        "@durability": "13500",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "head",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "leather_helmet",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "helmets_leather_set1",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1350",
+          "craftresource": [
+            {
+              "@uniquename": "T5_LEATHER",
+              "@count": "8"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "900",
+              "@durability": "20250",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1100",
+              "@durability": "33750",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "6900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T6_HEAD_LEATHER_SET1",
+        "@slottype": "head",
+        "@shopcategory": "armors",
+        "@shopsubcategory1": "leather_helmet",
+        "@tier": "6",
+        "@maxqualitylevel": "5",
+        "@itempower": "900",
+        "@weight": "3.1",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@physicalspelldamagebonus": "0.2",
+        "@magicspelldamagebonus": "0.2",
+        "@healbonus": "0.2",
+        "@physicalattackdamagebonus": "0.2",
+        "@magicattackdamagebonus": "0.2",
+        "@bonusccdurationvsplayers": "0.2",
+        "@bonusccdurationvsmobs": "0.2",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "1.5",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0.06",
+        "@magiccooldownreduction": "0",
+        "@physicalarmor": "54",
+        "@magicresistance": "54",
+        "@crowdcontrolresistance": "15",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccasttimereduction": "0",
+        "@attackspeedbonus": "0",
+        "@movespeedbonus": "0",
+        "@energycostreduction": "0",
+        "@durability": "16200",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "head",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "leather_helmet",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "helmets_leather_set1",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1500",
+          "craftresource": [
+            {
+              "@uniquename": "T6_LEATHER",
+              "@count": "8"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "1000",
+              "@durability": "24300",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "3300",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1100",
+              "@durability": "32400",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1200",
+              "@durability": "40500",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "8100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T4_SHOES_LEATHER_SET1",
+        "@slottype": "shoes",
+        "@shopcategory": "armors",
+        "@shopsubcategory1": "leather_shoes",
+        "@tier": "4",
+        "@maxqualitylevel": "5",
+        "@itempower": "700",
+        "@weight": "2.5",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@physicalspelldamagebonus": "0.2",
+        "@magicspelldamagebonus": "0.2",
+        "@healbonus": "0.2",
+        "@physicalattackdamagebonus": "0.2",
+        "@magicattackdamagebonus": "0.2",
+        "@bonusccdurationvsplayers": "0.2",
+        "@bonusccdurationvsmobs": "0.2",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "1.5",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0.06",
+        "@magiccooldownreduction": "0",
+        "@physicalarmor": "54",
+        "@magicresistance": "54",
+        "@crowdcontrolresistance": "15",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccasttimereduction": "0",
+        "@attackspeedbonus": "0",
+        "@movespeedbonus": "0",
+        "@energycostreduction": "0",
+        "@durability": "10800",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "shoes",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "leather_shoes",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "shoes_leather_set1",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1200",
+          "craftresource": [
+            {
+              "@uniquename": "T4_LEATHER",
+              "@count": "8"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "800",
+              "@durability": "16200",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2500",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "900",
+              "@durability": "21600",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T5_SHOES_LEATHER_SET1",
+        "@slottype": "shoes",
+        "@shopcategory": "armors",
+        "@shopsubcategory1": "leather_shoes",
+        "@tier": "5",
+        "@maxqualitylevel": "5",
+        "@itempower": "800",
+        "@weight": "2.8",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@physicalspelldamagebonus": "0.2",
+        "@magicspelldamagebonus": "0.2",
+        "@healbonus": "0.2",
+        "@physicalattackdamagebonus": "0.2",
+        "@magicattackdamagebonus": "0.2",
+        "@bonusccdurationvsplayers": "0.2",
+        "@bonusccdurationvsmobs": "0.2",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "1.5",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0.06",
+        "@magiccooldownreduction": "0",
+        "@physicalarmor": "54",
+        "@magicresistance": "54",
+        "@crowdcontrolresistance": "15",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccasttimereduction": "0",
+        "@attackspeedbonus": "0",
+        "@movespeedbonus": "0",
+        "@energycostreduction": "0",
+        "@durability": "13500",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "shoes",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "leather_shoes",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "shoes_leather_set1",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1350",
+          "craftresource": [
+            {
+              "@uniquename": "T5_LEATHER",
+              "@count": "8"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "900",
+              "@durability": "20250",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1100",
+              "@durability": "33750",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "6900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T6_SHOES_LEATHER_SET1",
+        "@slottype": "shoes",
+        "@shopcategory": "armors",
+        "@shopsubcategory1": "leather_shoes",
+        "@tier": "6",
+        "@maxqualitylevel": "5",
+        "@itempower": "900",
+        "@weight": "3.1",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@physicalspelldamagebonus": "0.2",
+        "@magicspelldamagebonus": "0.2",
+        "@healbonus": "0.2",
+        "@physicalattackdamagebonus": "0.2",
+        "@magicattackdamagebonus": "0.2",
+        "@bonusccdurationvsplayers": "0.2",
+        "@bonusccdurationvsmobs": "0.2",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "1.5",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0.06",
+        "@magiccooldownreduction": "0",
+        "@physicalarmor": "54",
+        "@magicresistance": "54",
+        "@crowdcontrolresistance": "15",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccasttimereduction": "0",
+        "@attackspeedbonus": "0",
+        "@movespeedbonus": "0",
+        "@energycostreduction": "0",
+        "@durability": "16200",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "shoes",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "leather_shoes",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "shoes_leather_set1",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1500",
+          "craftresource": [
+            {
+              "@uniquename": "T6_LEATHER",
+              "@count": "8"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "1000",
+              "@durability": "24300",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "3300",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1100",
+              "@durability": "32400",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1200",
+              "@durability": "40500",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "8100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "8"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T4_CAPE",
+        "@slottype": "cape",
+        "@shopcategory": "accessories",
+        "@shopsubcategory1": "cape",
+        "@tier": "4",
+        "@maxqualitylevel": "5",
+        "@itempower": "700",
+        "@weight": "1.3",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "0",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0",
+        "@crowdcontrolresistance": "0",
+        "@physicalarmor": "0",
+        "@magicresistance": "0",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccooldownreduction": "0",
+        "@magiccasttimereduction": "0",
+        "@healbonus": "0",
+        "@durability": "10800",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "cape",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "cape",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "cape",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1200",
+          "craftresource": [
+            {
+              "@uniquename": "T4_CLOTH",
+              "@count": "4"
+            },
+            {
+              "@uniquename": "T4_LEATHER",
+              "@count": "4"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "800",
+              "@durability": "16200",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "900",
+              "@durability": "21600",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T5_CAPE",
+        "@slottype": "cape",
+        "@shopcategory": "accessories",
+        "@shopsubcategory1": "cape",
+        "@tier": "5",
+        "@maxqualitylevel": "5",
+        "@itempower": "800",
+        "@weight": "1.5",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "0",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0",
+        "@crowdcontrolresistance": "0",
+        "@physicalarmor": "0",
+        "@magicresistance": "0",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccooldownreduction": "0",
+        "@magiccasttimereduction": "0",
+        "@healbonus": "0",
+        "@durability": "13500",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "cape",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "cape",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "cape",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1350",
+          "craftresource": [
+            {
+              "@uniquename": "T5_CLOTH",
+              "@count": "4"
+            },
+            {
+              "@uniquename": "T5_LEATHER",
+              "@count": "4"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "900",
+              "@durability": "20250",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1000",
+              "@durability": "27000",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1100",
+              "@durability": "33750",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T6_CAPE",
+        "@slottype": "cape",
+        "@shopcategory": "accessories",
+        "@shopsubcategory1": "cape",
+        "@tier": "6",
+        "@maxqualitylevel": "5",
+        "@itempower": "900",
+        "@weight": "1.7",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@hitpointsmax": "0",
+        "@hitpointsregenerationbonus": "0",
+        "@energymax": "0",
+        "@energyregenerationbonus": "0",
+        "@crowdcontrolresistance": "0",
+        "@physicalarmor": "0",
+        "@magicresistance": "0",
+        "@threatbonus": "0",
+        "@bonusdefensevsplayers": "0",
+        "@bonusdefensevsmobs": "0",
+        "@magiccooldownreduction": "0",
+        "@magiccasttimereduction": "0",
+        "@healbonus": "0",
+        "@durability": "16200",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "cape",
+        "@uicraftsoundstart": "Play_ui_action_craft_leather_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_leather_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "cape",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "cape",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1500",
+          "craftresource": [
+            {
+              "@uniquename": "T6_CLOTH",
+              "@count": "4"
+            },
+            {
+              "@uniquename": "T6_LEATHER",
+              "@count": "4"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "LEATHER"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "1000",
+              "@durability": "24300",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RUNE",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1100",
+              "@durability": "32400",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_SOUL",
+                  "@count": "192"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1200",
+              "@durability": "40500",
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RELIC",
+                  "@count": "192"
+                }
+              }
+            }
+          ]
         }
       }
     ],
@@ -6650,6 +8414,592 @@
             }
           ]
         }
+      },
+      {
+        "@uniquename": "T4_2H_CLAYMORE",
+        "@slottype": "mainhand",
+        "@shopcategory": "weapons",
+        "@shopsubcategory1": "sword",
+        "@tier": "4",
+        "@maxqualitylevel": "5",
+        "@itempower": "700",
+        "@weight": "11.3",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@attacktype": "melee",
+        "@attackdamage": "53",
+        "@attackspeed": "1.2",
+        "@twohanded": "true",
+        "@attackrange": "3.5",
+        "@hitpointsmax": "50",
+        "@hitpointsregenerationbonus": "0.05",
+        "@physicalspelldamagebonus": "0",
+        "@magicspelldamagebonus": "0",
+        "@physicalattackdamagebonus": "0",
+        "@magicattackdamagebonus": "0",
+        "@focusfireprotectionpenetration": "0",
+        "@durability": "16200",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "mainhand",
+        "@uicraftsoundstart": "Play_ui_action_craft_metal_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_metal_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "sword",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "claymore_sword",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1200",
+          "craftresource": [
+            {
+              "@uniquename": "T4_METALBAR",
+              "@count": "20"
+            },
+            {
+              "@uniquename": "T4_LEATHER",
+              "@count": "12"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "METAL"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "800",
+              "@durability": "24300",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2500",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_METALBAR_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RUNE",
+                  "@count": "384"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "900",
+              "@durability": "32400",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_METALBAR_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_SOUL",
+                  "@count": "384"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1000",
+              "@durability": "40500",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T4_METALBAR_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T4_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T4_RELIC",
+                  "@count": "384"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T5_2H_CLAYMORE",
+        "@slottype": "mainhand",
+        "@shopcategory": "weapons",
+        "@shopsubcategory1": "sword",
+        "@tier": "5",
+        "@maxqualitylevel": "5",
+        "@itempower": "800",
+        "@weight": "12.5",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@attacktype": "melee",
+        "@attackdamage": "57",
+        "@attackspeed": "1.2",
+        "@twohanded": "true",
+        "@attackrange": "3.5",
+        "@hitpointsmax": "50",
+        "@hitpointsregenerationbonus": "0.05",
+        "@physicalspelldamagebonus": "0",
+        "@magicspelldamagebonus": "0",
+        "@physicalattackdamagebonus": "0",
+        "@magicattackdamagebonus": "0",
+        "@focusfireprotectionpenetration": "0",
+        "@durability": "20250",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "mainhand",
+        "@uicraftsoundstart": "Play_ui_action_craft_metal_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_metal_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "sword",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "claymore_sword",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1350",
+          "craftresource": [
+            {
+              "@uniquename": "T5_METALBAR",
+              "@count": "20"
+            },
+            {
+              "@uniquename": "T5_LEATHER",
+              "@count": "12"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "METAL"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "900",
+              "@durability": "30375",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "2900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_METALBAR_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RUNE",
+                  "@count": "384"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1000",
+              "@durability": "40500",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "4900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_METALBAR_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_SOUL",
+                  "@count": "384"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1100",
+              "@durability": "50625",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "6900",
+                "craftresource": [
+                  {
+                    "@uniquename": "T5_METALBAR_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T5_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T5_RELIC",
+                  "@count": "384"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@uniquename": "T6_2H_CLAYMORE",
+        "@slottype": "mainhand",
+        "@shopcategory": "weapons",
+        "@shopsubcategory1": "sword",
+        "@tier": "6",
+        "@maxqualitylevel": "5",
+        "@itempower": "900",
+        "@weight": "13.9",
+        "@activespellslots": "1",
+        "@passivespellslots": "1",
+        "@abilitypower": "100",
+        "@attacktype": "melee",
+        "@attackdamage": "61",
+        "@attackspeed": "1.2",
+        "@twohanded": "true",
+        "@attackrange": "3.5",
+        "@hitpointsmax": "50",
+        "@hitpointsregenerationbonus": "0.05",
+        "@physicalspelldamagebonus": "0",
+        "@magicspelldamagebonus": "0",
+        "@physicalattackdamagebonus": "0",
+        "@magicattackdamagebonus": "0",
+        "@focusfireprotectionpenetration": "0",
+        "@durability": "24300",
+        "@durabilityloss_attack": "1",
+        "@durabilityloss_spelluse": "1",
+        "@durabilityloss_receivedattack": "1",
+        "@durabilityloss_receivedspell": "1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@itempowerprogressiontype": "mainhand",
+        "@uicraftsoundstart": "Play_ui_action_craft_metal_start",
+        "@uicraftsoundfinish": "Play_ui_action_craft_metal_finish",
+        "@healmodifier": "0",
+        "@craftingcategory": "sword",
+        "@canbeovercharged": "true",
+        "@showinmarketplace": "true",
+        "@masterymodifier": "0.05",
+        "@shopsubcategory2": "claymore_sword",
+        "craftingrequirements": {
+          "@silver": "0",
+          "@time": "1",
+          "@craftingfocus": "1500",
+          "craftresource": [
+            {
+              "@uniquename": "T6_METALBAR",
+              "@count": "20"
+            },
+            {
+              "@uniquename": "T6_LEATHER",
+              "@count": "12"
+            }
+          ]
+        },
+        "AudioInfo": {
+          "@name": "METAL"
+        },
+        "enchantments": {
+          "enchantment": [
+            {
+              "@enchantmentlevel": "1",
+              "@itempower": "1000",
+              "@durability": "36450",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "1.5",
+                "@craftingfocus": "3300",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_METALBAR_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL1",
+                    "@enchantmentlevel": "1",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RUNE",
+                  "@count": "384"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "2",
+              "@itempower": "1100",
+              "@durability": "48600",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2",
+                "@craftingfocus": "5700",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_METALBAR_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL2",
+                    "@enchantmentlevel": "2",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_SOUL",
+                  "@count": "384"
+                }
+              }
+            },
+            {
+              "@enchantmentlevel": "3",
+              "@itempower": "1200",
+              "@durability": "60750",
+              "craftingrequirements": {
+                "@silver": "0",
+                "@time": "2.5",
+                "@craftingfocus": "8100",
+                "craftresource": [
+                  {
+                    "@uniquename": "T6_METALBAR_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "20"
+                  },
+                  {
+                    "@uniquename": "T6_LEATHER_LEVEL3",
+                    "@enchantmentlevel": "3",
+                    "@count": "12"
+                  }
+                ]
+              },
+              "upgraderequirements": {
+                "upgraderesource": {
+                  "@uniquename": "T6_RELIC",
+                  "@count": "384"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "mount": [
+      {
+        "@uniquename": "T4_MOUNT_HORSE",
+        "@slottype": "mount",
+        "@shopcategory": "mounts",
+        "@shopsubcategory1": "mount",
+        "@tier": "4",
+        "@maxqualitylevel": "1",
+        "@weight": "0",
+        "@itempower": "0",
+        "@abilitypower": "0",
+        "@movespeed": "0",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@mountedmovespeed": "1.3",
+        "@mountedhitpointsmax": "4000",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@durability": "0"
+      },
+      {
+        "@uniquename": "T5_MOUNT_ARMORED_HORSE",
+        "@slottype": "mount",
+        "@shopcategory": "mounts",
+        "@shopsubcategory1": "mount",
+        "@tier": "5",
+        "@maxqualitylevel": "1",
+        "@weight": "0",
+        "@itempower": "0",
+        "@abilitypower": "0",
+        "@movespeed": "0",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@mountedmovespeed": "1.35",
+        "@mountedhitpointsmax": "5000",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@durability": "0"
+      },
+      {
+        "@uniquename": "T6_MOUNT_ARMORED_HORSE",
+        "@slottype": "mount",
+        "@shopcategory": "mounts",
+        "@shopsubcategory1": "mount",
+        "@tier": "6",
+        "@maxqualitylevel": "1",
+        "@weight": "0",
+        "@itempower": "0",
+        "@abilitypower": "0",
+        "@movespeed": "0",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@mountedmovespeed": "1.35",
+        "@mountedhitpointsmax": "6000",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@durability": "0"
+      }
+    ],
+    "consumableitem": [
+      {
+        "@uniquename": "T4_MEAL_SANDWICH",
+        "@slottype": "food",
+        "@shopcategory": "consumables",
+        "@shopsubcategory1": "cooked",
+        "@tier": "4",
+        "@maxqualitylevel": "1",
+        "@weight": "0.2",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@consumespell": "FOOD"
+      },
+      {
+        "@uniquename": "T6_MEAL_SANDWICH",
+        "@slottype": "food",
+        "@shopcategory": "consumables",
+        "@shopsubcategory1": "cooked",
+        "@tier": "6",
+        "@maxqualitylevel": "1",
+        "@weight": "0.2",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@consumespell": "FOOD"
+      },
+      {
+        "@uniquename": "T5_MEAL_OMELETTE",
+        "@slottype": "food",
+        "@shopcategory": "consumables",
+        "@shopsubcategory1": "cooked",
+        "@tier": "5",
+        "@maxqualitylevel": "1",
+        "@weight": "0.2",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@consumespell": "FOOD"
+      },
+      {
+        "@uniquename": "T4_POTION_HEAL",
+        "@slottype": "potion",
+        "@shopcategory": "consumables",
+        "@shopsubcategory1": "potions",
+        "@tier": "4",
+        "@maxqualitylevel": "1",
+        "@weight": "0.1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@consumespell": "POTION"
+      },
+      {
+        "@uniquename": "T6_POTION_HEAL",
+        "@slottype": "potion",
+        "@shopcategory": "consumables",
+        "@shopsubcategory1": "potions",
+        "@tier": "6",
+        "@maxqualitylevel": "1",
+        "@weight": "0.1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@consumespell": "POTION"
+      },
+      {
+        "@uniquename": "T4_POTION_ENERGY",
+        "@slottype": "potion",
+        "@shopcategory": "consumables",
+        "@shopsubcategory1": "potions",
+        "@tier": "4",
+        "@maxqualitylevel": "1",
+        "@weight": "0.1",
+        "@unlockedtocraft": "false",
+        "@unlockedtoequip": "false",
+        "@canbeovercharged": "false",
+        "@showinmarketplace": "true",
+        "@consumespell": "POTION"
       }
     ]
   }

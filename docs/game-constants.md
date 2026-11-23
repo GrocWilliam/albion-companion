@@ -2,7 +2,7 @@
 
 Loaded on every importer run from `importer/game-constants.json` (`{key, value, effective_from, source}`) and
 `importer/city-bonuses.json` into `game_constants`, upserted on `(key, effective_from)`. No numeric game constant lives in
-code. `source` is a wiki.albiononline.com page URL when the value was checked, `default` when it could not be confirmed
+code, except the item power formula (see Item power). `source` is a wiki.albiononline.com page URL when the value was checked, `default` when it could not be confirmed
 (the value is then the default below).
 
 | Key | Meaning | Unit | Craft formula | Source |
@@ -38,6 +38,20 @@ gives the bonus for. Each pair is loaded as key `city_bonus:<locationId>:<catego
 
 The item value is `items.stats.itemvalue` when present, else Σ count × item value of the resources of the variant-0
 recipe, recursively. When it is unknown the station fee is 0 and the result carries `station_fee_unknown`.
+
+## Item power
+
+The only numeric formula in `src/lib/calc/itemPower.ts` (the one exception to "no constant in code"): item power = 300 + 100 × tier + 100 × enchantment + quality bonus, with tier 1 to 8 and enchantment 0 to 4. Mastery and spec bonuses are not included.
+
+| Quality | Name | Quality bonus |
+| --- | --- | --- |
+| 1 | normal | 0 |
+| 2 | good | 20 |
+| 3 | outstanding | 40 |
+| 4 | excellent | 60 |
+| 5 | masterpiece | 100 |
+
+Source: https://wiki.albiononline.com/wiki/Item_Power. Not checked: the wiki answers the build's HTTP requests with a Cloudflare challenge (HTTP 403), so the figures above come from the project's own notes and were not compared with the page. Check the page before relying on them.
 
 ## Sources
 

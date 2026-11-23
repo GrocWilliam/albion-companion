@@ -26,7 +26,7 @@ attributes and `shopcategories` (the market category tree). The kind itself is n
 | `@shopsubcategory1` | Market subcategory | `"sword"`, `"bags"`, `"leather_armor"`, `"refinedresources"`, `"resources"` | `subcategory` |
 | `@craftingcategory` | Crafting category of the item | `"sword"`, `"bag"`, `"hide"` | recipe `station` (and kept in `stats`) |
 | `@itemvalue` | Item value, used for the station fee | `"1536"` | `stats.itemvalue` (see [game-constants.md](game-constants.md)) |
-| other `@` attributes | Raw stats | `"@itempower": "800"`, `"@weight": "7.6"`, `"@shopsubcategory2": "sword_sword"` | `stats`, key without `@`, value as the raw string (`{"itempower": "800"}`) |
+| other `@` attributes | Raw stats | `"@itempower": "800"`, `"@weight": "7.6"`, `"@shopsubcategory2": "sword_sword"` | `stats`, key without `@`, value as the raw string (`{"itempower": "800"}`); the typed keys `slot` (`@slottype` when one of `SLOTS`), `twoHanded` (boolean) and `values` (`STAT_FIELDS` as numbers) are added next to them, see Build fields |
 
 Nested elements other than `craftingrequirements` and `enchantments` (`craftingspelllist`, `SocketPreset`,
 `AudioInfo`, …) are ignored.
@@ -127,3 +127,45 @@ entries and 15 have no `FR-FR`; an item with no English name gets its `UniqueNam
 `normalizeSearch` (`src/lib/text.ts`: NFD, accents removed, lowercase) of the names: `searchNames.en =
 normalizeSearch(en)`, `searchNames.fr = normalizeSearch(fr ?? en)` (`"epee large de l'expert"`). Other languages and
 `LocalizedDescriptions` are not read.
+
+## Build fields
+
+A build has 10 slots. The dump names an item's slot in `@slottype`, one of `mainhand`, `offhand`, `head`, `armor`,
+`shoes`, `cape`, `bag`, `mount`, `food`, `potion` (consumables and mounts carry it too; it ends up in `stats.slottype`, and `stats.slot` when it is one of the 10).
+A main-hand item is two-handed when `@twohanded` is `"true"` (`T4_2H_CLAYMORE`), one-handed when `"false"`
+(`T4_MAIN_SWORD`); `stats.twoHanded` is that test as a boolean on every item. `stats.values` holds the `STAT_FIELDS` keys present on the item as numbers (non-finite values dropped; `{}` when none; an enchanted row overrides the base values with its level's). The numeric attributes worth summing over a build are listed in `STAT_FIELDS`
+(`src/lib/calc/buildFields.ts`, with the `SLOTS`, `GEAR_SLOTS` and `THEMES` lists):
+
+| Field | Meaning | Theme | Lower is better |
+| --- | --- | --- | --- |
+| `@hitpointsmax` | Maximum health | defence | no |
+| `@hitpointsregenerationbonus` | Health regeneration bonus | defence | no |
+| `@energymax` | Maximum energy | utility | no |
+| `@energyregenerationbonus` | Energy regeneration bonus | utility | no |
+| `@crowdcontrolresistance` | Crowd control resistance | defence | no |
+| `@physicalarmor` | Physical armor | defence | no |
+| `@magicresistance` | Magic resistance | defence | no |
+| `@bonusdefensevsplayers` | Damage reduction against players | defence | no |
+| `@bonusdefensevsmobs` | Damage reduction against mobs | defence | no |
+| `@physicalattackdamagebonus` | Bonus to physical auto-attack damage | offence | no |
+| `@magicattackdamagebonus` | Bonus to magic auto-attack damage | offence | no |
+| `@physicalspelldamagebonus` | Bonus to physical spell damage | offence | no |
+| `@magicspelldamagebonus` | Bonus to magic spell damage | offence | no |
+| `@healbonus` | Bonus to healing done | offence | no |
+| `@bonusccdurationvsplayers` | Crowd control duration bonus against players | utility | no |
+| `@bonusccdurationvsmobs` | Crowd control duration bonus against mobs | utility | no |
+| `@magiccooldownreduction` | Spell cooldown reduction | utility | no |
+| `@magiccasttimereduction` | Spell cast time reduction | utility | no |
+| `@energycostreduction` | Spell energy cost reduction | utility | no |
+| `@threatbonus` | Threat generated against mobs | utility | no |
+| `@attackspeedbonus` | Auto-attack speed bonus | offence | no |
+| `@attackdamage` | Weapon auto-attack damage | offence | no |
+| `@movespeedbonus` | Movement speed bonus | movement | no |
+| `@mountedmovespeed` | Movement speed multiplier while mounted | movement | no |
+| `@mountedhitpointsmax` | Mount health | defence | no |
+| `@itempower` | Item power | other | no |
+| `@weight` | Item weight | other | yes |
+
+The fixture entries added for these slots were written by hand in the real dump format (no ao-bin-dumps checkout
+was available): field names follow the real entries, but values (stats, weights, recipe counts, mount, food and
+potion ids and names) are approximate. Replace them by a rebuild from a real checkout when one is at hand.

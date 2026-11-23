@@ -157,3 +157,34 @@ describe('parseDumps on hand-made input', () => {
     expect(() => parseDumps(noName.items, noName.formatted)).toThrow();
   });
 });
+
+describe('typed build stats', () => {
+  test('slot, twoHanded and values sit next to the raw strings', () => {
+    const { items, formatted } = fixture();
+    const r = parseDumps(items, formatted);
+    const sword = item(r, 'T4_MAIN_SWORD')!;
+    expect(sword.stats.slot).toBe('mainhand');
+    expect(sword.stats.twoHanded).toBe(false);
+    expect(item(r, 'T4_2H_CLAYMORE')!.stats.twoHanded).toBe(true);
+    const bar = item(r, 'T4_METALBAR')!;
+    expect(bar.stats.slot).toBeUndefined();
+    expect(bar.stats.values).toEqual({ weight: 0.51 });
+    expect(bar.stats.itemvalue).toBe('16');
+  });
+
+  test('drops non-finite values and an unknown slot, enchantment overrides', () => {
+    const { items, formatted } = dump([
+      {
+        '@uniquename': 'T4_X',
+        '@slottype': 'hat',
+        '@weight': '2',
+        '@itempower': 'abc',
+        enchantments: { enchantment: { '@enchantmentlevel': '1', '@weight': '3' } },
+      },
+    ]);
+    const r = parseDumps(items, formatted);
+    expect(item(r, 'T4_X')!.stats.slot).toBeUndefined();
+    expect(item(r, 'T4_X')!.stats.values).toEqual({ weight: 2 });
+    expect(item(r, 'T4_X@1')!.stats.values).toEqual({ weight: 3 });
+  });
+});

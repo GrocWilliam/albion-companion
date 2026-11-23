@@ -23,6 +23,12 @@ export type Visitor = {
   hrefsIn: (testid: string) => Promise<string[]>;
   /** Clicks the element with this data-testid. */
   click: (testid: string) => Promise<void>;
+  /** Sets a localStorage entry of the current origin (open a page of the app first). */
+  setStorage: (key: string, value: string) => Promise<void>;
+  /** Text and href of every element with this data-testid (waits for the first one when `waitForFirst`). */
+  allOf: (testid: string, waitForFirst?: boolean) => Promise<{ text: string; href: string | null }[]>;
+  /** Whether the element with this data-testid is visible now (waits up to the default timeout). */
+  isShown: (testid: string) => Promise<boolean>;
   close: () => Promise<void>;
 };
 
@@ -81,6 +87,26 @@ export async function startBrowser() {
           .locator('a')
           .evaluateAll((els: Element[]) => els.map((e) => e.getAttribute('href') ?? '')) as Promise<string[]>,
       click: async (id) => void (await tid(id).click()),
+      setStorage: async (key, value) => {
+        await page.evaluate(([k, v]: string[]) => localStorage.setItem(k, v), [key, value]);
+      },
+      allOf: async (id, waitForFirst = false) => {
+        if (waitForFirst) await tid(id).first().waitFor();
+        return (await tid(id).evaluateAll((els: Element[]) =>
+          els.map((e) => ({
+            text: (e.textContent ?? '').replace(/\s+/g, ' ').trim(),
+            href: e.getAttribute('href') ?? e.querySelector('a')?.getAttribute('href') ?? null,
+          })),
+        )) as { text: string; href: string | null }[];
+      },
+      isShown: async (id) => {
+        try {
+          await tid(id).waitFor({ state: 'visible' });
+          return true;
+        } catch {
+          return false;
+        }
+      },
       close: () => context.close(),
     };
   }

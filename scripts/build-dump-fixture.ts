@@ -14,8 +14,26 @@ const keep = (names: string[], k: Keep) => names.forEach((n) => KEEP.set(n, k));
 const tiers = (from: number, to: number, suffix: string) => range(from, to).map((t) => `T${t}_${suffix}`);
 
 keep(tiers(4, 8, 'BAG'), { requirements: true, enchantments: [] });
-keep(tiers(4, 6, 'ARMOR_LEATHER_SET1'), { requirements: true, enchantments: [] });
+keep(tiers(4, 6, 'ARMOR_LEATHER_SET1'), { requirements: true, enchantments: [1, 2, 3] });
 keep(tiers(4, 6, 'MAIN_SWORD'), { requirements: true, enchantments: [1, 2, 3] });
+keep([...tiers(4, 6, '2H_CLAYMORE'), ...tiers(4, 6, 'OFF_SHIELD'), ...tiers(4, 6, 'HEAD_LEATHER_SET1')], {
+  requirements: true,
+  enchantments: [1, 2, 3],
+});
+keep([...tiers(4, 6, 'SHOES_LEATHER_SET1'), ...tiers(4, 6, 'CAPE')], { requirements: true, enchantments: [1, 2, 3] });
+// Mounts, food and potions drop their recipes (resources are not in the fixture).
+keep(
+  [
+    'T4_MOUNT_HORSE',
+    'T5_MOUNT_ARMORED_HORSE',
+    'T6_MOUNT_ARMORED_HORSE',
+    'T4_MEAL_SANDWICH',
+    'T6_MEAL_SANDWICH',
+    'T5_MEAL_OMELETTE',
+  ],
+  { requirements: false, enchantments: [] },
+);
+keep(['T4_POTION_HEAL', 'T6_POTION_HEAL', 'T4_POTION_ENERGY'], { requirements: false, enchantments: [] });
 // Refined leather keeps its refining recipes (two variants, one with a faction token) to exercise variants.
 keep(tiers(4, 8, 'LEATHER'), { requirements: true, enchantments: [] });
 keep(['T3_LEATHER', 'T1_FACTION_STEPPE_TOKEN_1', ...tiers(4, 8, 'HIDE'), ...tiers(4, 8, 'CLOTH')], {

@@ -32,23 +32,30 @@ src/
   routes/health/+server.ts    GET /health
   routes/api/health/+server.ts  GET /api/health (data freshness)
 src/params/lang.ts             route matcher en|fr
+src/params/slug.ts             route matcher: 8 characters [A-Za-z0-9]
 src/lib/server/config.ts       env vars parsed by Zod (never $env/* in lib/server, so Bun can import it)
   lib/server/db/schema.ts     Drizzle schema (all tables)
   lib/server/db/index.ts      db client
   lib/server/<module>/        server-side queries per module (shell, catalog, market, crafting)
   lib/server/crafting/        constants.ts (getGameConstants), data.ts (loadCraftData), evaluate.ts (evaluateCraftRequest), query.ts (zod)
   lib/server/crafting/ranking.ts  rankCrafts: a category's recipes evaluated with evaluateCraft on one shared CraftData (loadCraftDataMany), cached
+  lib/server/builds/          query.ts (zod), builds.ts (createBuild, getBuild, getBuilds, loadBuildItems), sheet.ts (getBuildSheet)
   lib/server/market/gaps.ts    getPriceGaps: cheapest instant buy (crafting cities) vs best instant sell (all 8 locations), margin after tax, cached
   lib/server/shell/constants.ts  getGameConstants (crafting/constants.ts re-exports it), getConstantsVersion
   lib/server/cache.ts         in-process TTL cache (price responses)
   lib/server/rate-limit.ts    in-process per-key rate limiter (write routes and actions)
   lib/server/request.ts       serverFrom(cookies): server cookie, then DEFAULT_SERVER
   lib/calc/                   pure modules: craft.ts (evaluateCraft), itemPower.ts (no network, no db, no clock: "now" is an input)
+  lib/calc/build.ts           buildItemPower, buildStats, buildCost, compareBuilds (pure)
+  lib/calc/buildFields.ts     SLOTS, GEAR_SLOTS, THEMES, STAT_FIELDS (pure data, shared with the importer)
 importer/game-constants.json, importer/city-bonuses.json   game constants and city crafting bonuses (checked on the wiki)
 docs/game-constants.md        every constant: meaning, unit, formula, source
   lib/ui/                     shared components (docs/ui.md), LineChart.svelte + pure chart.ts
 src/lib/text.ts                normalizeSearch (shared by importer and search)
 src/lib/age.ts                 ageOf, isStale (pure)
+src/lib/buildLabels.ts         statLabel, themeLabel (Paraglide, static map)
+src/lib/buildEditorUrl.ts      Armory editor URLs: editorHref and state changes (pure)
+src/lib/savedBuilds.ts         saved build slugs in localStorage (ac.savedBuilds, max 20)
 messages/en.json, fr.json     Paraglide messages
 importer/                     dump importer (Bun)
 collector/                    Go module: cmd/collector, internal/limit (clock, limiter, backoff), internal/aodp (client, batching, retry), internal/store (SQL), internal/pass (priorities, pass loop, retention)
@@ -84,11 +91,14 @@ docker-compose.yml            production only, not used by the forge
 - `lib/server/<module>` functions take the db client as their first parameter; only routes and CLIs import `lib/server/db/index.ts`.
 - `lib/ui`, `lib/text.ts` and `lib/calc` never import `lib/server`.
 - Pages load data by calling `lib/server/<module>`, not by fetching `/api`, except where a spec says so. Exception: the item sheet's history chart fetches `/api/prices/history` client-side after render.
-- Other modules add watched items through `updateWatchlist` in `lib/server/market/watchlist.ts`, never by writing `watchlist` themselves.
+- Other modules add watched items through `updateWatchlist` or `watchMissing` in `lib/server/market/watchlist.ts`, never by writing `watchlist` themselves.
 - The collector only talks to AODP through `internal/aodp`, and every request waits on the shared `internal/limit` limiter (all servers together).
-- `lib/calc` may import only other pure `src/lib` files (`age.ts`, `text.ts`); it never reads the clock or hard-codes a numeric game constant: values come from `game_constants` through its `data` argument.
+- `lib/calc` may import only other pure `src/lib` files (`age.ts`, `text.ts`); it never reads the clock or hard-codes a numeric game constant: values come from `game_constants` through its `data` argument. Single exception: the item power formula in `itemPower.ts` (300 + 100 × tier + 100 × enchantment + quality bonus 0/20/40/60/100), documented with its wiki source in `docs/game-constants.md`.
 - `lib/server/crafting` reads prices only through `lib/server/market/prices.ts` and recipes and items through its own queries on catalog tables; it adds watched items only through `watchMissing`/`updateWatchlist` in `lib/server/market/watchlist.ts`.
 - Pages never fetch `/api/craft/evaluate`; `/<lang>/craft` calls `evaluateCraftRequest` from `+page.server.ts`.
+- Item power, build stats, build cost and build comparisons come only from `lib/calc/itemPower.ts` and `lib/calc/build.ts`; `lib/server/builds` reads prices only through `lib/server/market/prices.ts` and items through its own queries on `items`.
+- Slots and stat fields are defined only in `lib/calc/buildFields.ts`, matching `docs/dumps.md`.
+- Builds are immutable: `builds` rows are only inserted (`createBuild`), never updated or deleted.
 - `game_constants` is read only through `getGameConstants` in `lib/server/shell/constants.ts` (`crafting/constants.ts` re-exports it); `market` and `crafting` both use it.
 - Every craft profit, including the ranking, comes from `evaluateCraft`; no other module computes a craft profit.
 - Test scripts (`scripts/seed-ranking.ts`) may write any table of a throwaway test database; the writer rules above apply to the app, collector and importer.
@@ -97,13 +107,13 @@ docker-compose.yml            production only, not used by the forge
 
 | Table | Content | Key |
 | --- | --- | --- |
-| items | item_id (text), tier (int 1–8), enchantment (int 0–4), category, subcategory, names (jsonb `{en, fr|null}`), search_names (jsonb `{en, fr}`, normalized lowercase without accents, fr falling back to en), stats (jsonb) | item_id |
+| items | item_id (text), tier (int 1–8), enchantment (int 0–4), category, subcategory, names (jsonb `{en, fr|null}`), search_names (jsonb `{en, fr}`, normalized lowercase without accents, fr falling back to en), stats (jsonb: raw dump attributes as strings, plus `slot` (one of 10 slots), `twoHanded` (bool), `values` (`{field: number}`, fields of `buildFields.ts`)) | item_id |
 | recipes | item_id, variant (int), resources (jsonb `[{item_id, count}]`), output_count, craft_time, station | item_id + variant |
 | locations | location_id (AODP name, e.g. `Martlock`), names (jsonb), is_crafting_city (bool) | location_id |
 | price_snapshots | sell_price_min/max, buy_price_min/max and their dates (null = no data), item_id, location_id, quality (1–5), server, fetched_at (pass start) | item_id, location_id, quality, server, fetched_at |
 | price_history | avg_price, item_count, ts, scale (1, 6, 24 hours) | item_id, location_id, quality, server, ts, scale |
 | gold_prices | server, ts, price (int) | server, ts |
-| builds | slug, name, server, slots (jsonb), created_at | slug |
+| builds | slug (8 characters [A-Za-z0-9]), name (1–60), server, slots (jsonb `{<slot>: {itemId, quality}}`), created_at | slug |
 | watchlist | item_id, location_id, priority (`high`/`normal`/`low`) | item_id, location_id |
 | game_constants | key, value (numeric), effective_from (date), source (wiki url or "default"); keys listed in docs/game-constants.md, plus city bonuses `city_bonus:<locationId>:<category or subcategory>` = 1. The value in force for a key is the row with the latest effective_from ≤ today | key, effective_from |
 | data_runs | kind (`import`/`collector`), finished_at, stats (jsonb; collector: `{requests, snapshots, history, gold, skippedBatches}`) | id |
@@ -124,7 +134,9 @@ Snapshots are written only when the four price dates differ from the latest row 
 - Item endpoints take `lang` (`en`|`fr`, default `en`).
 - Market endpoints: `GET /api/prices`, `GET /api/prices/history`, `GET /api/gold`, `GET`/`PUT /api/watchlist`. `server` defaults to the `server` cookie, then `DEFAULT_SERVER`.
 - Crafting: `POST /api/craft/evaluate` (body = CraftInput without `now`, optional `server`) → `CraftResult`; 400 `invalid_body`/`recipe_cycle`, 404 `recipe_not_found`, 429 `rate_limited` (30/min per IP), 500 `constants_missing`. Not cached. Results never contain the request time, so identical inputs and data give identical bodies.
-- `GET /api/items` accepts `craftable=1` (items with a recipe).
+- `GET /api/items` accepts `craftable=1` (items with a recipe) and `slot=<slot>` (items whose `stats.slot` matches).
+- Builds: `POST /api/builds` `{name, server, slots}` → 201 `{slug}`; 400 `invalid_body`/`unknown_item`/`slot_mismatch`/`two_handed_conflict`, 429 `rate_limited` (30/min per IP, shared with the editor's `?/save` action); new items are watched (`watchMissing`). `GET /api/builds/:slug` → `{slug, name, server, createdAt, slots}`, 404 `build_not_found`. `GET /api/builds/:slug/sheet?lang=&city=` (default `Caerleon`) → `{itemPower, stats: [{theme, key, label, value}], cost: {total, partial, items: [{slot, itemId, price, date, stale, excluded}]}}`, priced with `sellPriceMin` at the item's quality on the build's server.
+- Pages `/<lang>/builds/new`, `/<lang>/builds/<slug>` and `/<lang>/builds/compare` call `lib/server/builds` from `+page.server.ts`; the editor state (`name`, `<slot>=<itemId>:<quality>`, `city`, slot search `pick`/`pq`/`ptier`/`pench`) lives in the query string.
 - Every importer run (including `--if-empty`) upserts `game-constants.json` and `city-bonuses.json`.
 - Price responses are cached server-side 2 minutes. Write routes are rate-limited per IP (30/min).
 - Every screen's state lives in the URL query string.
@@ -165,6 +177,8 @@ None in v1.
 - One `Dockerfile` (Debian bookworm base) holding PostgreSQL 16, Bun, the built web app and the collector binary (built in a Go stage). `docker/entrypoint.sh` initialises the data directory on first start, starts Postgres, applies migrations, runs the importer on the bundled sample if `items` is empty, starts the collector in the background (`COLLECTOR_ENABLED=1`; if it exits, the entrypoint logs it and the web app keeps running) and the web app on `$PORT` (8080).
 - `GET /health` answers 200 `{"status":"ok"}` once the database answers. `GET /api/health` reports freshness (`lastImportAt`, `lastCollectorPassAt`, `staleAfterHours`).
 - `docker-compose.yml` (web, collector, postgres) is kept for production; the forge never uses it.
+
+The runtime image also copies `src/lib/calc/buildFields.ts`, imported by the importer.
 
 ## Testing
 

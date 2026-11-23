@@ -19,6 +19,7 @@ export type ItemSearch = {
   tier?: number;
   enchantment?: number;
   category?: string;
+  slot?: string;
   craftable?: boolean;
   lang: 'en' | 'fr';
   limit: number;
@@ -42,6 +43,7 @@ export async function searchItems(db: Db, p: ItemSearch): Promise<{ items: ItemS
   if (p.tier !== undefined) conds.push(eq(items.tier, p.tier));
   if (p.enchantment !== undefined) conds.push(eq(items.enchantment, p.enchantment));
   if (p.category !== undefined) conds.push(eq(items.category, p.category));
+  if (p.slot !== undefined) conds.push(sql`${items.stats}->>'slot' = ${p.slot}`);
   if (p.craftable) conds.push(sql`exists (select 1 from ${recipes} where ${recipes.itemId} = ${items.itemId})`);
   const where = conds.length ? and(...conds) : undefined;
 

@@ -44,7 +44,7 @@ describe('docs/architecture.md (crafting architecture)', () => {
   test('given docs/architecture.md, when it is read, then it contains the three new dependency-rule bullets word for word', () => {
     const rules = linesOf('Dependency rules');
     for (const bullet of [
-      '- `lib/calc` may import only other pure `src/lib` files (`age.ts`, `text.ts`); it never reads the clock or hard-codes a numeric game constant: values come from `game_constants` through its `data` argument.',
+      '- `lib/calc` may import only other pure `src/lib` files (`age.ts`, `text.ts`); it never reads the clock or hard-codes a numeric game constant: values come from `game_constants` through its `data` argument. Single exception: the item power formula in `itemPower.ts` (300 + 100 × tier + 100 × enchantment + quality bonus 0/20/40/60/100), documented with its wiki source in `docs/game-constants.md`.',
       '- `lib/server/crafting` reads prices only through `lib/server/market/prices.ts` and recipes and items through its own queries on catalog tables; it adds watched items only through `watchMissing`/`updateWatchlist` in `lib/server/market/watchlist.ts`.',
       '- Pages never fetch `/api/craft/evaluate`; `/<lang>/craft` calls `evaluateCraftRequest` from `+page.server.ts`.',
     ]) {

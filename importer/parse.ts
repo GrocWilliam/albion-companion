@@ -2,6 +2,7 @@
 // No database, no file system, no network: the caller reads the files and writes the rows.
 // The dump fields read here are documented in docs/dumps.md.
 import { z } from 'zod';
+import { SLOTS, STAT_FIELDS } from '../src/lib/calc/buildFields';
 import { normalizeSearch } from '../src/lib/text';
 
 export type ItemRow = {
@@ -12,7 +13,8 @@ export type ItemRow = {
   subcategory: string | null;
   names: { en: string; fr: string | null };
   searchNames: { en: string; fr: string };
-  stats: Record<string, string>;
+  /** Raw attribute strings plus the typed `slot`, `twoHanded` and `values` (docs/dumps.md, Build fields). */
+  stats: Record<string, unknown>;
 };
 
 export type RecipeResource = { item_id: string; count: number };
@@ -124,6 +126,23 @@ function attributes(source: Record<string, unknown>): Record<string, string> {
   return stats;
 }
 
+/** Raw stats plus the typed build keys: `slot` (one of SLOTS), `twoHanded` and the numeric `values`. */
+function typedStats(raw: Record<string, string>): Record<string, unknown> {
+  const values: Record<string, number> = {};
+  for (const key of Object.keys(STAT_FIELDS)) {
+    const text = raw[key];
+    if (text === undefined || text.trim() === '') continue;
+    const n = Number(text);
+    if (Number.isFinite(n)) values[key] = n;
+  }
+  const out: Record<string, unknown> = { ...raw };
+  const slot = raw.slottype;
+  if (slot !== undefined && (SLOTS as readonly string[]).includes(slot)) out.slot = slot;
+  out.twoHanded = raw.twohanded === 'true';
+  out.values = values;
+  return out;
+}
+
 function tierOf(item: DumpItem): number | null {
   if (item['@tier'] !== undefined) return item['@tier'];
   const match = /^T([1-8])_/.exec(item['@uniquename']);
@@ -169,7 +188,7 @@ export function parseDumps(itemsJson: unknown, formattedJson: unknown): ParseRes
       subcategory: base['@shopsubcategory1'] ?? null,
       names: { en, fr },
       searchNames: { en: normalizeSearch(en), fr: normalizeSearch(fr ?? en) },
-      stats,
+      stats: typedStats(stats),
     });
     if (requirements) pending.push({ itemId, requirements, station: base['@craftingcategory'] ?? null });
   };

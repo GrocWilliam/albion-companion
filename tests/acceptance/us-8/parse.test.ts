@@ -24,10 +24,10 @@ describe('parseDumps on the fixture', () => {
     expect(parsed.unresolved).toEqual([]);
   });
 
-  test('given the fixture files parsed, then the number of items is between 50 and 150', async () => {
+  test('given the fixture files parsed, then the number of items is between 50 and 300', async () => {
     const parsed = await fixture();
     expect(parsed.items.length).toBeGreaterThanOrEqual(50);
-    expect(parsed.items.length).toBeLessThanOrEqual(150);
+    expect(parsed.items.length).toBeLessThanOrEqual(300);
   });
 
   test('given the parsed fixture, then it contains T4_BAG…T8_BAG, T4 and T6 leather jackets', async () => {

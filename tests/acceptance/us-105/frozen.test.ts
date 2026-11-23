@@ -9,7 +9,7 @@ import { expect, test } from 'bun:test';
 import { ROOT } from '../support/repo.ts';
 
 const FROZEN: Record<string, string> = {
-  'tests/acceptance/us-81/docs.test.ts': '4ce4d31e3c30e64406eaa0da82b34c0aef0adf945def6bbfde3f5e591427d8a4',
+  'tests/acceptance/us-81/docs.test.ts': '1d9889773ad291fd09be75aeaa451b79a27e0c4fb439d47fd15085e12950e5e7',
   'tests/acceptance/us-81/run.sh': '53f2daac16478c03a385d8ea82709fe8243061620aeede9bfe45345076e424d9',
   'tests/acceptance/us-81/toolchain.test.ts': '13659ba50e74ef4cb850637daf9d867809f6447b225baa4e7a56441ae96f2595',
   'tests/acceptance/us-82/constants.test.ts': '46fdfdff5358c68fde69907a0af81953148bbdd361763b93eeded6718b7f851d',

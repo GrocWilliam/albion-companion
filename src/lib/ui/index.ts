@@ -13,3 +13,6 @@ export { default as Footer } from './Footer.svelte';
 export { default as LangSwitch } from './LangSwitch.svelte';
 export { default as ServerSelect } from './ServerSelect.svelte';
 export { default as LineChart } from './LineChart.svelte';
+export { default as BuildSlot } from './BuildSlot.svelte';
+export { default as SlotSearch } from './SlotSearch.svelte';
+export { default as BuildSheet } from './BuildSheet.svelte';
