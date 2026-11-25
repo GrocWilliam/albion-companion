@@ -3,7 +3,8 @@
 import { expect, test } from 'bun:test';
 import { runScript } from '../support/repo.ts';
 
-test(
+// Skipped: reran the whole suite on every commit; CI's `test` job runs make test and every run.sh on its own.
+test.skip(
   'given the change, bash tests/acceptance/us-4/run.sh exits 0 (with the updated table list)',
   async () => {
     const { code, output } = await runScript('tests/acceptance/us-4/run.sh');

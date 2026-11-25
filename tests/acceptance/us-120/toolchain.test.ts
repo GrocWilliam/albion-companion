@@ -6,7 +6,8 @@ import { cleanCheckout } from '../support/repo.ts';
 const checkout = cleanCheckout();
 afterAll(() => checkout.dispose());
 
-test(
+// Skipped: reran the whole suite on every commit; CI's `test` job runs make test and every run.sh on its own.
+test.skip(
   'given the repo, when make test runs, then it passes',
   async () => {
     const { code, output } = await checkout.make('test');

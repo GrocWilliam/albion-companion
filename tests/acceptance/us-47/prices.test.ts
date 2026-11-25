@@ -292,7 +292,8 @@ describe('given a collector data_runs row, when GET /api/health', () => {
 });
 
 describe('given the change, the freshness story', () => {
-  test('bash tests/acceptance/us-12/run.sh exits 0', () => {
+  // Skipped: reran the whole suite on every commit; CI's `test` job runs make test and every run.sh on its own.
+  test.skip('bash tests/acceptance/us-12/run.sh exits 0', () => {
     const r = spawnSync('bash', ['tests/acceptance/us-12/run.sh'], {
       cwd: ROOT,
       encoding: 'utf8',
