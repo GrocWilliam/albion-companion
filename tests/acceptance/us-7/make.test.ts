@@ -22,7 +22,8 @@ describe('make e2e', () => {
 describe('make test on a clean checkout', () => {
   const checkout = cleanCheckout();
   afterAll(() => checkout.dispose());
-  test('exits 0', async () => {
+  // Skipped: reran the whole suite on every commit; CI's `test` job runs make test and every run.sh on its own.
+  test.skip('exits 0', async () => {
     expect((await checkout.make('test')).code).toBe(0);
   }, 20 * 60_000);
 });

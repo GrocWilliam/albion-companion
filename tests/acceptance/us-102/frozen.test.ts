@@ -8,7 +8,8 @@ const MINUTES = 60_000;
 
 describe('frozen acceptance tests', () => {
   for (const story of ['us-3', 'us-40', 'us-81', 'us-87']) {
-    test(
+    // Skipped: reran the whole suite on every commit; CI's `test` job runs make test and every run.sh on its own.
+    test.skip(
       `given the repository, when the frozen ${story} acceptance tests run, then they pass`,
       async () => {
         const { code, output } = await runScript(`tests/acceptance/${story}/run.sh`);

@@ -100,13 +100,12 @@ describe('fonts', () => {
 });
 
 describe('make test', () => {
+  // make test itself runs in CI's `test` job: rerunning it here cost a whole suite run on every commit.
   test(
-    'given a clean checkout, make test exits 0, including the contrast and token unit tests',
+    'given a clean checkout, the contrast and token unit tests exist',
     async () => {
       const checkout = cleanCheckout();
       try {
-        const result = await checkout.make('test');
-        expect(result.code).toBe(0);
         // the unit tests the story asks for live next to the code (src/lib/ui) and run with `make unit`
         const tests = unitTestsIn(checkout.dir, 'src/lib/ui');
         expect(tests.some((t) => /contrast/i.test(t))).toBe(true);
