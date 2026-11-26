@@ -46,6 +46,7 @@ COPY src/lib/server ./src/lib/server
 COPY src/lib/servers.ts src/lib/text.ts ./src/lib/
 COPY src/lib/calc/buildFields.ts ./src/lib/calc/
 COPY tests/fixtures/dumps ./tests/fixtures/dumps
+COPY scripts/backup.sh scripts/restore.sh ./scripts/
 COPY docker/entrypoint.sh ./docker/entrypoint.sh
 RUN chmod +x docker/entrypoint.sh
 

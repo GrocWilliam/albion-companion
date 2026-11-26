@@ -43,3 +43,11 @@ describe('state changes', () => {
     expect(withQuality(base, 'head', 5)).toBe(base);
   });
 });
+
+describe('withPick(state, null)', () => {
+  test('closes the search and resets its filters', () => {
+    const open = { ...base, pick: 'head' as const, pq: 'cap', ptier: 4, pench: 1 };
+    expect(withPick(open, null)).toEqual({ ...open, pick: null, pq: '', ptier: null, pench: null });
+    expect(editorHref('en', withPick(open, null))).not.toMatch(/pick=|pq=|ptier=|pench=/);
+  });
+});

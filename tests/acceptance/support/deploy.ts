@@ -1,7 +1,7 @@
 // Deployment files (Dockerfile, docker-compose.yml, docker/entrypoint.sh) and the entrypoint started directly on this
 // machine (CI has no Docker). Actions and reads only: the expected values stay in the frozen tests.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -128,6 +128,8 @@ export function startEntrypoint(
   const env: Record<string, string | undefined> = {
     ...process.env,
     COLLECTOR_ENABLED: '0',
+    // Same for backups: no test schedules one unless it asks.
+    BACKUP_ENABLED: '0',
     START_POSTGRES: '0',
     APP_DIR: ROOT,
     DATABASE_URL: databaseUrl,
@@ -241,3 +243,63 @@ export function copyAppWithoutCollector(): string {
 }
 
 export const removeDir = (dir: string) => rmSync(dir, { recursive: true, force: true });
+
+// ---- #159: the daily backup in the entrypoint ----
+
+/** Seconds from `now` to the next 04:00:00 UTC (the next day's when it is exactly 04:00:00). */
+export function secondsUntilNextBackup(now = new Date()): number {
+  const t = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 4, 0, 0);
+  let diff = Math.floor((t - now.getTime()) / 1000);
+  if (diff <= 0) diff += 86_400;
+  return diff;
+}
+
+/** The `<n>` of the first `next backup in <n> s` line of an output, or null. */
+export function nextBackupSeconds(output: string): number | null {
+  const m = /next backup in (\d+) s/.exec(output);
+  return m ? Number(m[1]) : null;
+}
+
+/** Distance between two second-of-day offsets, around the 86,400 s cycle. */
+export const cyclicDistance = (a: number, b: number): number => {
+  const d = Math.abs(a - b) % 86_400;
+  return Math.min(d, 86_400 - d);
+};
+
+/** Polls `run.output()` until it matches `re` (returns true) or `ms` elapse / the process exits (false). */
+export async function waitForOutput(run: RunningEntrypoint, re: RegExp, ms: number): Promise<boolean> {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    if (re.test(run.output())) return true;
+    if (run.exited()) return re.test(run.output());
+    await Bun.sleep(200);
+  }
+  return re.test(run.output());
+}
+
+/**
+ * A directory holding a fake `sleep`: its first call returns at once, the following ones run the real sleep. Put it
+ * first in PATH. Returns the directory and a PATH value.
+ */
+export function fakeSleepPath(): { dir: string; path: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'acceptance-fakesleep-'));
+  const real = spawnSync('bash', ['-c', 'command -v sleep'], { encoding: 'utf8' }).stdout.trim();
+  const marker = join(dir, 'called');
+  writeFileSync(
+    join(dir, 'sleep'),
+    `#!/usr/bin/env bash\nif [ ! -e '${marker}' ]; then : > '${marker}'; exit 0; fi\nexec '${real}' "$@"\n`,
+  );
+  chmodSync(join(dir, 'sleep'), 0o755);
+  return { dir, path: `${dir}:${process.env.PATH ?? ''}` };
+}
+
+/** The `COPY` instructions of the Dockerfile that have no --from (files of the build context). */
+export const dockerfileContextCopies = (): string[] => dockerfileArgs('COPY').filter((a) => !/--from=/.test(a));
+
+/** Source of the `startEntrypoint` function in support/deploy.ts. */
+export function startEntrypointSource(): string {
+  const src = readFileSync(join(ROOT, 'tests/acceptance/support/deploy.ts'), 'utf8');
+  const i = src.indexOf('export function startEntrypoint(');
+  const j = src.indexOf('\n}\n', i);
+  return src.slice(i, j);
+}

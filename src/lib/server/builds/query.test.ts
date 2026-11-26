@@ -57,7 +57,8 @@ import { parseCompareQuery } from './query';
 describe('parseCompareQuery', () => {
   const p = (s: string) => parseCompareQuery(new URLSearchParams(s));
   test('counts and slugs', () => {
-    expect(p('')).toEqual({ error: 'count' });
+    expect(p('')).toEqual({ empty: true });
+    expect(p('ids=')).toEqual({ error: 'count' });
     expect(p('ids=abcdefgh')).toEqual({ error: 'count' });
     expect(p('ids=abcdefgh,abcdefg!')).toEqual({ error: 'count' });
     expect(p('ids=a1234567,b1234567,c1234567,d1234567,e1234567')).toEqual({ error: 'count' });

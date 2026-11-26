@@ -1,7 +1,7 @@
 <script lang="ts">
   import { m } from '$lib/paraglide/messages';
   import { page } from '$app/state';
-  import { Button, Card, EmptyState } from '$lib/ui';
+  import { Button, Card, EmptyState, PageHeading } from '$lib/ui';
 
   let { data, params } = $props();
   const lang = $derived(params.lang === 'fr' ? 'fr' : 'en');
@@ -49,6 +49,8 @@
   const field =
     'min-h-11 rounded-[2px] border border-parchment/30 bg-iron px-2 text-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
   const label = 'flex flex-col gap-1 text-sm text-mist';
+  // buyCity/sellCity follow craftCity unless the URL names them: the empty option keeps them out of the URL.
+  const explicit = (key: string) => page.url.searchParams.get(key) ?? '';
   const f = $derived(data.form);
   const result = $derived(data.result);
   type Node = (typeof data)['result'] extends infer R ? (R extends { tree: infer T } ? T : never) : never;
@@ -69,10 +71,11 @@
   <title>{m.common_nav_forge()} · {m.common_app_name()}</title>
 </svelte:head>
 
-{#snippet citySelect(name: string, testid: string, cities: string[], value: string, text: string)}
+{#snippet citySelect(name: string, testid: string, cities: string[], value: string, text: string, same = false)}
   <label class={label}>
     {text}
     <select {name} data-testid={testid} class={field}>
+      {#if same}<option value="" selected={value === ''}>{m.craft_same_city()}</option>{/if}
       {#each cities as c (c)}
         <option value={c} selected={c === value}>{c}</option>
       {/each}
@@ -137,7 +140,7 @@
 {/snippet}
 
 <main class="flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-gold">{m.common_nav_forge()}</h1>
+  <PageHeading title={m.common_nav_forge()} />
 
   <Card>
     <form method="GET" onsubmit={omitEmpty} class="flex flex-wrap items-end gap-3">
@@ -159,8 +162,22 @@
         />
       </label>
       {@render citySelect('craftCity', 'craft-city-select', f.cities.crafting, f.craftCity, m.craft_city_label())}
-      {@render citySelect('buyCity', 'craft-buy-city-select', f.cities.crafting, f.buyCity, m.craft_buy_city_label())}
-      {@render citySelect('sellCity', 'craft-sell-city-select', f.cities.all, f.sellCity, m.craft_sell_city_label())}
+      {@render citySelect(
+        'buyCity',
+        'craft-buy-city-select',
+        f.cities.crafting,
+        explicit('buyCity'),
+        m.craft_buy_city_label(),
+        true,
+      )}
+      {@render citySelect(
+        'sellCity',
+        'craft-sell-city-select',
+        f.cities.all,
+        explicit('sellCity'),
+        m.craft_sell_city_label(),
+        true,
+      )}
       {@render strategy('buy', f.buy, m.craft_buy_label())}
       {@render strategy('sell', f.sell, m.craft_sell_label())}
       <label class={label}>
@@ -168,11 +185,18 @@
         <input type="number" name="fee" min="0" step="any" value={f.fee ?? ''} data-testid="craft-fee" class={field} />
       </label>
       <label class="flex min-h-11 items-center gap-2 text-parchment">
-        <input type="checkbox" name="focus" value="1" checked={f.focus} data-testid="craft-focus" />
+        <input type="checkbox" name="focus" value="1" checked={f.focus} data-testid="craft-focus" class="size-8" />
         {m.craft_focus_label()}
       </label>
       <label class="flex min-h-11 items-center gap-2 text-parchment">
-        <input type="checkbox" name="premium" value="1" checked={f.premium} data-testid="craft-premium" />
+        <input
+          type="checkbox"
+          name="premium"
+          value="1"
+          checked={f.premium}
+          data-testid="craft-premium"
+          class="size-8"
+        />
         {m.craft_premium_label()}
       </label>
       {#if f.craft}<input type="hidden" name="craft" value={f.craft} />{/if}

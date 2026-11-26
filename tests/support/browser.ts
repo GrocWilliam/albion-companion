@@ -25,7 +25,18 @@ export type Page = {
     innerText: () => Promise<string>;
     inputValue: () => Promise<string>;
     selectOption: (value: string) => Promise<unknown>;
+    fill: (value: string) => Promise<void>;
+    focus: () => Promise<void>;
+    isVisible: () => Promise<boolean>;
+    waitFor: (opts?: { state?: 'attached' | 'detached' | 'visible' | 'hidden'; timeout?: number }) => Promise<void>;
+    getAttribute: (name: string) => Promise<string | null>;
+    count: () => Promise<number>;
   };
+  keyboard: { press: (key: string) => Promise<void>; type: (text: string) => Promise<void> };
+  evaluate: <T>(fn: string | (() => T)) => Promise<T>;
+  setViewportSize: (size: { width: number; height: number }) => Promise<void>;
+  content: () => Promise<string>;
+  close: () => Promise<void>;
   setDefaultTimeout: (ms: number) => void;
 };
 

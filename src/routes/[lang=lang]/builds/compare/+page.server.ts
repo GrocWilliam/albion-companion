@@ -8,6 +8,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ params, url }) => {
   const lang = params.lang === 'fr' ? 'fr' : 'en';
   const q = parseCompareQuery(url.searchParams);
+  if ('empty' in q) return { error: 'empty' as const };
   if ('error' in q) return { error: 'count' as const };
   try {
     const found = await getBuilds(db, q.ids);

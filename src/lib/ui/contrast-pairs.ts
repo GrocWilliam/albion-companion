@@ -14,4 +14,6 @@ export const contrastPairs: ContrastPair[] = [
   { fg: 'ink', bg: 'gold', large: false },
   { fg: 'ink', bg: 'parchment', large: false },
   { fg: 'ember', bg: 'ink', large: true },
+  { fg: 'emerald', bg: 'ink', large: false },
+  { fg: 'crimson', bg: 'ink', large: false },
 ];

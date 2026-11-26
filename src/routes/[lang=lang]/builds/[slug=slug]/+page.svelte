@@ -6,7 +6,7 @@
   import { editorHref } from '$lib/buildEditorUrl';
   import { SLOTS, type Slot } from '$lib/calc/buildFields';
   import { addSavedBuild } from '$lib/savedBuilds';
-  import { BuildSheet, BuildSlot } from '$lib/ui';
+  import { BuildSheet, BuildSlot, PageHeading } from '$lib/ui';
 
   let { data, params } = $props();
   const lang = $derived(params.lang === 'fr' ? 'fr' : 'en');
@@ -92,7 +92,7 @@
       <p>{m.builds_error_database_error()}</p>
     </div>
   {:else if data.build}
-    <h1 data-testid="build-name" class="font-display text-2xl text-gold">{data.build.name}</h1>
+    <PageHeading title={data.build.name} testid="build-name" />
 
     <p class="flex flex-wrap items-baseline gap-2 text-sm text-mist">
       {m.builds_share_label()}

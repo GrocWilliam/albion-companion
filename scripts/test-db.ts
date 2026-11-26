@@ -38,17 +38,32 @@ export function serverAccount(
   return { ...user, cwd: dir };
 }
 
-/** Runs a command to completion; rejects with its output when it exits non-zero. */
-function run(cmd: string, args: string[], as?: Account): Promise<void> {
+/**
+ * Runs a command to completion; rejects with its output when it exits non-zero, or kills it and rejects once
+ * `timeoutMs` has passed (a hung step must fail fast enough for `startTestDb` to retry within the hook budget).
+ */
+export function run(cmd: string, args: string[], as?: Account, timeoutMs = 0): Promise<void> {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], ...as });
     let output = '';
+    const timer =
+      timeoutMs > 0
+        ? setTimeout(() => {
+            child.kill('SIGKILL');
+            reject(new Error(`${cmd} ${args.join(' ')} timed out after ${timeoutMs} ms:\n${output}`));
+          }, timeoutMs)
+        : undefined;
     child.stdout.on('data', (d) => (output += d));
     child.stderr.on('data', (d) => (output += d));
-    child.on('error', reject);
-    child.on('close', (code) =>
-      code === 0 ? resolve() : reject(new Error(`${cmd} ${args.join(' ')} exited ${code}:\n${output}`)),
-    );
+    child.on('error', (e) => {
+      clearTimeout(timer);
+      reject(e);
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve();
+      else reject(new Error(`${cmd} ${args.join(' ')} exited ${code}:\n${output}`));
+    });
   });
 }
 
@@ -140,8 +155,26 @@ export async function freePort(): Promise<number> {
   }
 }
 
-/** Starts a fresh PostgreSQL server in a temp dir on a free port, creates a database and migrates it. */
-export async function startTestDb(): Promise<TestDb> {
+/** Attempts of `startTestDb`: a port taken between `freePort` and the bind, or a step hung on a loaded box, retries. */
+const START_ATTEMPTS = 3;
+
+/**
+ * Starts a fresh PostgreSQL server in a temp dir on a free port, creates a database and migrates it. Each step is
+ * bounded, and a failed attempt is cleaned up and retried on a new port and dir.
+ */
+export async function startTestDb(attempts = START_ATTEMPTS, start = startOnce): Promise<TestDb> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await start();
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
+}
+
+async function startOnce(): Promise<TestDb> {
   const dir = mkdtempSync(join(tmpdir(), 'test-db-'));
   const dataDir = join(dir, 'data');
   const as = serverAccount(process.getuid?.(), dir);
@@ -156,11 +189,17 @@ export async function startTestDb(): Promise<TestDb> {
     removeLater(dir);
   };
   try {
-    await run('initdb', ['-D', dataDir, '-U', 'postgres', '-A', 'trust', '--no-sync', '-E', 'UTF8'], as);
+    await run('initdb', ['-D', dataDir, '-U', 'postgres', '-A', 'trust', '--no-sync', '-E', 'UTF8'], as, 45_000);
     const options = `-k ${dir} -p ${port} -c listen_addresses=localhost -c fsync=off`;
-    await run('pg_ctl', ['start', '-w', '-s', '-D', dataDir, '-l', join(dir, 'postgres.log'), '-o', options], as);
+    // pid file written as soon as pg_ctl forks: a timed-out start is still stopped by `stop()`.
     started = true;
-    const admin = postgres(`postgres://postgres@localhost:${port}/postgres`, { max: 1, onnotice: () => {} });
+    const log = join(dir, 'postgres.log');
+    await run('pg_ctl', ['start', '-w', '-t', '30', '-s', '-D', dataDir, '-l', log, '-o', options], as, 40_000);
+    const admin = postgres(`postgres://postgres@localhost:${port}/postgres`, {
+      max: 1,
+      connect_timeout: 10,
+      onnotice: () => {},
+    });
     try {
       await admin.unsafe(`create database ${DB_NAME}`);
     } finally {

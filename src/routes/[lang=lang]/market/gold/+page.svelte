@@ -2,7 +2,7 @@
   import { goto } from '$app/navigation';
   import { navigating } from '$app/state';
   import { m } from '$lib/paraglide/messages';
-  import { Card, colors, EmptyState, LineChart } from '$lib/ui';
+  import { Card, colors, EmptyState, LineChart, PageHeading } from '$lib/ui';
 
   let { data, params } = $props();
 
@@ -43,7 +43,7 @@
 </svelte:head>
 
 <main class="flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-gold">{m.market_gold_title()}</h1>
+  <PageHeading title={m.market_gold_title()} />
 
   <form method="GET" class="flex flex-wrap items-end gap-3">
     <label class="flex flex-col gap-1 text-sm text-mist">
@@ -58,7 +58,10 @@
   </form>
 
   <Card>
-    <div aria-busy={navigating.to ? 'true' : 'false'} class={navigating.to ? 'animate-pulse opacity-60' : ''}>
+    <div
+      aria-busy={navigating.to ? 'true' : 'false'}
+      class={navigating.to ? 'animate-pulse opacity-60 motion-reduce:animate-none' : ''}
+    >
       {#if data.error}
         <p role="alert" class="rounded-[2px] border border-crimson/60 p-4 text-crimson">{m.market_gold_error()}</p>
       {:else if data.points.length === 0}

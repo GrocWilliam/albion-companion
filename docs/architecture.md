@@ -51,6 +51,8 @@ src/lib/server/config.ts       env vars parsed by Zod (never $env/* in lib/serve
 importer/game-constants.json, importer/city-bonuses.json   game constants and city crafting bonuses (checked on the wiki)
 docs/game-constants.md        every constant: meaning, unit, formula, source
   lib/ui/                     shared components (docs/ui.md), LineChart.svelte + pure chart.ts
+src/lib/ui/ornaments/         original inline SVG ornaments (CC0, aria-hidden); no game artwork
+src/lib/ui/color-pairs.ts     pure extractor of text/background token pairs from component sources (contrast test)
 src/lib/text.ts                normalizeSearch (shared by importer and search)
 src/lib/age.ts                 ageOf, isStale (pure)
 src/lib/buildLabels.ts         statLabel, themeLabel (Paraglide, static map)
@@ -61,13 +63,16 @@ importer/                     dump importer (Bun)
 collector/                    Go module: cmd/collector, internal/limit (clock, limiter, backoff), internal/aodp (client, batching, retry), internal/store (SQL), internal/pass (priorities, pass loop, retention)
 drizzle/                      generated migrations
 docs/dumps.md                 dump fields the importer reads
+docs/operations.md            production runbook; docs/acceptance.md: success criteria → covering tests
 tests/fixtures/dumps/         trimmed dump sample
 tests/fixtures/aodp/          recorded AODP responses
 tests/support/                app and browser helpers for e2e
+tests/support/                app, browser, fake AODP, e2e seed (seedE2e), axe, keyboard and motion helpers
 tests/e2e/                    Playwright e2e (playwright-core from $PLAYWRIGHT_DIR)
-tests/acceptance/support/     shared acceptance helpers (not frozen)
+tests/acceptance/support/     shared acceptance helpers (not frozen; may re-export tests/support)
 tests/acceptance/<story>/run.sh   acceptance tests (forge)
 scripts/                      check-i18n.ts, test-db.ts (test Postgres via initdb + pg_ctl), go-checks.sh, seed-ranking.ts + load-ranking.ts (ranking load test)
+  scripts/backup.sh, scripts/restore.sh   one pg_dump -Fc run (keeps 7) / pg_restore into $DATABASE_URL
 Dockerfile, docker/entrypoint.sh
 docker-compose.yml            production only, not used by the forge
 ```
@@ -90,6 +95,11 @@ docker-compose.yml            production only, not used by the forge
 - The Go collector uses plain SQL on tables owned by the Drizzle schema. Any schema change touching collector tables updates the collector's SQL in the same change, covered by a Go integration test against a test Postgres from `scripts/test-db.ts`.
 - `lib/server/<module>` functions take the db client as their first parameter; only routes and CLIs import `lib/server/db/index.ts`.
 - `lib/ui`, `lib/text.ts` and `lib/calc` never import `lib/server`.
+- `tests/support` and `tests/e2e` never import `tests/acceptance/`.
+- Accessibility checks use `axe-core` (dev dependency) injected through `playwright-core`; violations are fixed in components, never disabled.
+- Every colour pair used in components must be listed in `src/lib/ui/contrast-pairs.ts`; the contrast test extracts the pairs from the sources.
+- Every `transition-*`/`animate-*` utility has its `motion-reduce:` counterpart.
+- Non-native popups (e.g. SlotSearch) close on Escape and return focus to their trigger.
 - Pages load data by calling `lib/server/<module>`, not by fetching `/api`, except where a spec says so. Exception: the item sheet's history chart fetches `/api/prices/history` client-side after render.
 - Other modules add watched items through `updateWatchlist` or `watchMissing` in `lib/server/market/watchlist.ts`, never by writing `watchlist` themselves.
 - The collector only talks to AODP through `internal/aodp`, and every request waits on the shared `internal/limit` limiter (all servers together).
@@ -171,17 +181,24 @@ None in v1.
 | `COLLECTOR_CLOCK_SCALE` | `1` | Tests: speeds up limiter windows, backoff and pass interval |
 | `COLLECTOR_ENABLED` | `1` | Entrypoint starts `build/collector` in the background |
 | START_POSTGRES | 1 | Entrypoint starts the bundled Postgres; 0 when DATABASE_URL points elsewhere (compose) |
+| `BACKUP_ENABLED` | `1` | Entrypoint runs `scripts/backup.sh` daily at 04:00 UTC |
+| `BACKUP_DIR` | `/var/lib/postgresql/backups` | Backup files `albion-YYYY-MM-DD.dump`, 7 newest kept |
 
 ## Deployment
 
 - One `Dockerfile` (Debian bookworm base) holding PostgreSQL 16, Bun, the built web app and the collector binary (built in a Go stage). `docker/entrypoint.sh` initialises the data directory on first start, starts Postgres, applies migrations, runs the importer on the bundled sample if `items` is empty, starts the collector in the background (`COLLECTOR_ENABLED=1`; if it exits, the entrypoint logs it and the web app keeps running) and the web app on `$PORT` (8080).
 - `GET /health` answers 200 `{"status":"ok"}` once the database answers. `GET /api/health` reports freshness (`lastImportAt`, `lastCollectorPassAt`, `staleAfterHours`).
-- `docker-compose.yml` (web, collector, postgres) is kept for production; the forge never uses it.
+- The entrypoint starts a background backup loop (`BACKUP_ENABLED=1`) that runs `scripts/backup.sh` at 04:00 UTC; a failed backup is logged and the app keeps running. Restore with `scripts/restore.sh <file>`. Operations are documented in `docs/operations.md`.
+- `docker-compose.yml` (web, postgres) is kept for production, with a `backups` volume on the web service; the forge never uses it.
 
 The runtime image also copies `src/lib/calc/buildFields.ts`, imported by the importer.
 
 ## Testing
 
+- e2e tests use `seedE2e` (fixture import, collector run once against the fake AODP with dates shifted to now, two saved builds); they cover axe (every docs/ui.md page × en/fr), keyboard walks, reduced motion, screen states and the three docs/prd.md journeys.
+- `docs/acceptance.md` maps every success criterion to a test; `scripts/acceptance-doc.test.ts` checks it.
+- `scripts/backup.test.ts` restores a backup into a second test database and compares row counts per table.
+- Tests start the entrypoint with `COLLECTOR_ENABLED=0 BACKUP_ENABLED=0`.
 - `make test`: `npm ci` if needed, `svelte-kit sync`, lint (eslint, prettier check, `svelte-check`), i18n key parity, `bun test src importer scripts`, then build and the e2e tests. Go steps (`go vet`, `gofmt -l`, `go test ./...`) run only when `collector/go.mod` exists. `scripts/go-checks.sh` gives `go test` a database through `TEST_DATABASE_URL`.
 - Test databases come from `scripts/test-db.ts` (PostgreSQL 16 from the image via initdb + pg_ctl, free port, migrated).
 - `make build`: builds the web app (`build/`) and, when `collector/go.mod` exists, the collector binary (`build/collector`).

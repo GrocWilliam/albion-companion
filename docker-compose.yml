@@ -8,6 +8,8 @@ services:
       START_POSTGRES: '0'
       DATABASE_URL: postgres://albion:albion@postgres:5432/albion
       PORT: '8080'
+    volumes:
+      - backups:/var/lib/postgresql/backups
     ports:
       - '8080:8080'
     depends_on:
@@ -31,3 +33,4 @@ services:
 
 volumes:
   pgdata:
+  backups:

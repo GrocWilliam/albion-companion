@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Corner from './ornaments/Corner.svelte';
   // The build sheet, a parchment scroll: item power, stats grouped by theme, cost in one city.
   // Numbers come formatted and every label is a prop.
   type Props = {
@@ -30,9 +31,28 @@
 
 <section
   aria-label={labels.title}
-  class="flex flex-col gap-4 rounded-md border border-gold/40 bg-parchment p-4 text-ink shadow-[inset_0_0_24px_rgba(20,17,15,0.25)]"
+  class="relative flex flex-col gap-4 rounded-md border border-gold/40 bg-parchment p-4 text-ink shadow-[inset_0_0_24px_rgba(20,17,15,0.25)]"
 >
+  <Corner class="absolute top-0 left-0" />
+  <Corner rotate={90} class="absolute top-0 right-0" />
+  <Corner rotate={270} class="absolute bottom-0 left-0" />
+  <Corner rotate={180} class="absolute right-0 bottom-0" />
   <h2 class="font-display text-xl">{labels.title}</h2>
+
+  <label class="flex flex-col gap-1 text-sm">
+    {labels.city}
+    <select
+      data-testid="build-city-select"
+      name="city"
+      class="min-h-11 w-fit rounded-[2px] bg-iron px-2 text-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+      value={city}
+      onchange={(e) => onCity((e.currentTarget as HTMLSelectElement).value)}
+    >
+      {#each cities as c (c.value)}
+        <option value={c.value} selected={c.value === city}>{c.label}</option>
+      {/each}
+    </select>
+  </label>
 
   <div class="flex items-baseline gap-3">
     <span class="font-display">{labels.itemPower}</span>
@@ -60,20 +80,6 @@
 
   <div class="flex flex-col gap-2">
     <h3 class="font-display text-lg">{labels.cost}</h3>
-    <label class="flex flex-col gap-1 text-sm">
-      {labels.city}
-      <select
-        data-testid="build-city-select"
-        name="city"
-        class="min-h-11 w-fit rounded-[2px] bg-iron px-2 text-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
-        value={city}
-        onchange={(e) => onCity((e.currentTarget as HTMLSelectElement).value)}
-      >
-        {#each cities as c (c.value)}
-          <option value={c.value} selected={c.value === city}>{c.label}</option>
-        {/each}
-      </select>
-    </label>
     <p data-testid="build-cost" class="flex items-baseline gap-2">
       <span class="font-display">{labels.total}</span>
       <span class="font-mono text-xl tabular-nums">{total}</span>

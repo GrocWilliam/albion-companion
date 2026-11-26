@@ -15,6 +15,7 @@
     Freshness,
     ItemSlot,
     LineChart,
+    PageHeading,
     Price,
     Table,
   } from '$lib/ui';
@@ -155,7 +156,7 @@
 </script>
 
 {#snippet value(cell: { value: number | null; date: string | null; stale: boolean })}
-  <td class="p-2 {cell.stale ? 'text-mist opacity-70' : ''}">
+  <td class="p-2 {cell.stale ? 'text-mist' : ''}">
     {#if cell.value === null}
       <span class="text-mist">{m.market_price_no_data()}</span>
     {:else}
@@ -188,7 +189,7 @@
   <div class="flex items-center gap-4">
     <span data-testid="item-icon"><ItemSlot src={item.icon} alt={item.name} size={96} /></span>
     <div class="flex flex-col gap-2">
-      <h1 data-testid="item-name" class="font-display text-3xl text-gold">{item.name}</h1>
+      <PageHeading title={item.name} testid="item-name" />
       <div class="flex flex-wrap items-center gap-2">
         <span data-testid="item-tier"><Badge kind="tier" label={m.market_item_tier({ tier: item.tier })} /></span>
         <span data-testid="item-enchantment">
@@ -198,6 +199,24 @@
           <span data-testid="item-category" class="text-sm text-mist">{label(item.category)}</span>
         {/if}
       </div>
+    </div>
+    <div class="ml-auto flex flex-col gap-1">
+      {#if item.recipes.length === 0}
+        <p data-testid="item-no-recipe" class="text-parchment">{m.market_item_no_recipe()}</p>
+      {:else}
+        <h2 class="font-display text-xl text-gold">{m.market_item_recipe_title()}</h2>
+        {#each item.recipes as recipe (recipe.variant)}
+          <ul data-testid="item-recipe" class="flex flex-col gap-1">
+            {#each recipe.resources as r (r.id)}
+              <li data-testid="item-recipe-resource">
+                {m.market_item_recipe_count({ count: r.count })}
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+                <a href="/{params.lang}/market/{r.id}" class="text-mist hover:text-gold">{r.name}</a>
+              </li>
+            {/each}
+          </ul>
+        {/each}
+      {/if}
     </div>
   </div>
   <Divider />
@@ -266,7 +285,7 @@
   <Card>
     <div data-testid="market-history-chart" aria-busy={history.status === 'loading'}>
       {#if history.status === 'loading'}
-        <div class="h-80 animate-pulse rounded-[2px] bg-parchment/10" role="status">
+        <div class="h-80 animate-pulse motion-reduce:animate-none rounded-[2px] bg-parchment/10" role="status">
           <span class="sr-only"></span>
         </div>
       {:else if history.status === 'error'}
@@ -295,23 +314,4 @@
       {/if}
     </div>
   </Card>
-  <Divider />
-  {#if item.recipes.length === 0}
-    <p data-testid="item-no-recipe" class="text-parchment">{m.market_item_no_recipe()}</p>
-  {:else}
-    <h2 class="font-display text-xl text-gold">{m.market_item_recipe_title()}</h2>
-    {#each item.recipes as recipe (recipe.variant)}
-      <Card>
-        <ul data-testid="item-recipe" class="flex flex-col gap-1">
-          {#each recipe.resources as r (r.id)}
-            <li data-testid="item-recipe-resource">
-              {m.market_item_recipe_count({ count: r.count })}
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-              <a href="/{params.lang}/market/{r.id}" class="text-mist hover:text-gold">{r.name}</a>
-            </li>
-          {/each}
-        </ul>
-      </Card>
-    {/each}
-  {/if}
 </section>

@@ -16,3 +16,7 @@ export { default as LineChart } from './LineChart.svelte';
 export { default as BuildSlot } from './BuildSlot.svelte';
 export { default as SlotSearch } from './SlotSearch.svelte';
 export { default as BuildSheet } from './BuildSheet.svelte';
+export { default as Flourish } from './ornaments/Flourish.svelte';
+export { default as Corner } from './ornaments/Corner.svelte';
+export { default as MapBackground } from './ornaments/MapBackground.svelte';
+export { default as PageHeading } from './PageHeading.svelte';

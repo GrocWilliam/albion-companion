@@ -170,10 +170,12 @@ describe('errors', () => {
     expect(p.status).toBe(200);
     expect(errorText(p)).toBe(count);
   });
-  test('no ids answers 200 with "Compare 2 to 4 builds."', async () => {
+  test('no ids answers 200 with the compare-empty state', async () => {
     const p = await openCompare(app(), 'en');
     expect(p.status).toBe(200);
-    expect(errorText(p)).toBe(count);
+    expect(errorText(p)).toBeNull();
+    expect(p.html).toContain('data-testid="compare-empty"');
+    expect(p.html).toContain('Pick 2 to 4 saved builds to compare.');
   });
   test('a malformed id answers 200 with "Compare 2 to 4 builds."', async () => {
     const p = await openCompare(app(), 'en', q([a, 'bad']));

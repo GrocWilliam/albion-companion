@@ -5,6 +5,8 @@
 #   2. apply the drizzle/ migrations (same code as `make migrate`), retrying while the database comes up;
 #   3. import $DUMPS_DIR (default: the bundled sample) only when `items` is empty;
 #   4. COLLECTOR_ENABLED=1 (default) and build/collector executable: run the collector in the background;
+#   4b. BACKUP_ENABLED=1 (default): in the background, run scripts/backup.sh daily at 04:00 UTC into $BACKUP_DIR
+#      (default /var/lib/postgresql/backups); a failed backup is logged and never stops the web app;
 #   5. exec the web app (bun build/index.js) on $PORT (default 8080).
 set -euo pipefail
 
@@ -16,8 +18,10 @@ PG_USER=${PG_USER:-postgres}
 PG_DB=${PG_DB:-albion}
 PORT=${PORT:-8080}
 COLLECTOR_ENABLED=${COLLECTOR_ENABLED:-1}
+BACKUP_ENABLED=${BACKUP_ENABLED:-1}
+BACKUP_DIR=${BACKUP_DIR:-/var/lib/postgresql/backups}
 DUMPS_DIR=${DUMPS_DIR:-$APP_DIR/tests/fixtures/dumps}
-export APP_DIR PGDATA PORT DUMPS_DIR
+export APP_DIR PGDATA PORT DUMPS_DIR BACKUP_DIR
 
 log() { echo "entrypoint: $*" >&2; }
 
@@ -72,6 +76,23 @@ if [ "$COLLECTOR_ENABLED" = 1 ]; then
   else
     log "collector binary not found, skipped"
   fi
+fi
+
+if [ "$BACKUP_ENABLED" = 1 ]; then
+  log "backups scheduled daily at 04:00 UTC in $BACKUP_DIR"
+  (
+    while true; do
+      now=$(date -u +%s)
+      next=$(date -u -d "$(date -u +%F) 04:00:00" +%s)
+      if [ "$next" -le "$now" ]; then next=$((next + 86400)); fi
+      wait_s=$((next - now))
+      log "next backup in $wait_s s"
+      sleep "$wait_s" || true
+      rc=0
+      path=$(bash scripts/backup.sh) || rc=$?
+      if [ "$rc" = 0 ]; then log "backup written $path"; else log "backup failed ($rc)"; fi
+    done
+  ) &
 fi
 
 log "starting the web app on port $PORT"

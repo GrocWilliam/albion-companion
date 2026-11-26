@@ -1,6 +1,6 @@
 <script lang="ts">
   import { m } from '$lib/paraglide/messages';
-  import { Card, Divider } from '$lib/ui';
+  import { Card, Divider, PageHeading } from '$lib/ui';
 
   let { data } = $props();
 
@@ -29,7 +29,7 @@
 </svelte:head>
 
 <main class="flex flex-col gap-6">
-  <h1 class="font-display text-2xl text-gold">{m.common_about_title()}</h1>
+  <PageHeading title={m.common_about_title()} />
 
   <Card variant="scroll">
     <section data-testid="about-sources" class="flex flex-col gap-4">

@@ -1,8 +1,9 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
 
-  type Props = HTMLAttributes<HTMLDivElement> & { message: string };
-  let { message, class: extra = '', ...rest }: Props = $props();
+  type Props = HTMLAttributes<HTMLDivElement> & { message: string; children?: Snippet };
+  let { message, children, class: extra = '', ...rest }: Props = $props();
 </script>
 
 <div class="flex flex-col items-center gap-3 p-8 text-center text-mist {extra}" {...rest}>
@@ -18,4 +19,5 @@
     <path d="M17 24H31M24 17V31" />
   </svg>
   <p>{message}</p>
+  {@render children?.()}
 </div>

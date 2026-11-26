@@ -54,9 +54,9 @@ export async function constantValue(sql: Sql, key: string): Promise<number> {
 }
 
 /** The latest effective_from (YYYY-MM-DD) among the game_constants rows that are not city bonuses. */
-export async function latestConstantDate(sql: Sql): Promise<string | null> {
+export async function latestConstantDate(sql: Sql): Promise<string | undefined> {
   const rows = await sql`select to_char(max(effective_from), 'YYYY-MM-DD') as d from game_constants where key not like 'city_bonus:%'`;
-  return (rows[0]?.d as string | null) ?? null;
+  return (rows[0]?.d as string | null) ?? undefined;
 }
 
 /** Adds one game_constants row. */

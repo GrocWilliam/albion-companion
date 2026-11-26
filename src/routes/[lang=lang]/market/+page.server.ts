@@ -22,15 +22,18 @@ export const load: PageServerLoad = async ({ url, params }) => {
   const lang = params.lang === 'fr' ? 'fr' : 'en';
   const query = parseFilters(url.searchParams, lang);
   // The page still renders (empty) when the database is unreachable: the shared layout must keep working.
+  let failed = false;
   const [result, categories, watchlist] = await Promise.all([
     searchItems(db, query),
     listCategories(db),
     getWatchlist(db, lang),
   ]).catch((error) => {
     console.error('market search failed:', error);
+    failed = true;
     return [{ items: [], total: 0 }, [], [] as WatchedItem[]] as const;
   });
   return {
+    failed,
     watchlist,
     items: result.items,
     total: result.total,

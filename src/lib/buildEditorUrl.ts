@@ -41,14 +41,10 @@ export function editorHref(lang: string, s: EditorState): string {
 
 const closed = (s: EditorState): EditorState => ({ ...s, pick: null, pq: '', ptier: null, pench: null });
 
-/** The state with the slot search opened on `slot` (search filters reset). */
-export const withPick = (s: EditorState, slot: Slot): EditorState => ({
-  ...s,
-  pick: slot,
-  pq: '',
-  ptier: null,
-  pench: null,
-});
+/** The state with the slot search opened on `slot` (search filters reset), or closed with `null`. */
+export function withPick(s: EditorState, slot: Slot | null): EditorState {
+  return slot === null ? closed(s) : { ...s, pick: slot, pq: '', ptier: null, pench: null };
+}
 
 /** The state with `slot` holding `itemId` at quality 1, the search closed; a two-handed main hand drops the off hand. */
 export function withItem(s: EditorState, slot: Slot, itemId: string, twoHanded: boolean): EditorState {

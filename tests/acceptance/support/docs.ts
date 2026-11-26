@@ -32,4 +32,6 @@ export const doc = (path: string) => {
 };
 
 export const architecture = doc('docs/architecture.md');
+export const uiDoc = doc('docs/ui.md');
 export const claudeMd = doc('CLAUDE.md');
+export const operations = doc('docs/operations.md');

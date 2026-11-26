@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ageOf } from '$lib/age';
   import { m } from '$lib/paraglide/messages';
-  import { Badge, Button, EmptyState, Freshness, Price, Table } from '$lib/ui';
+  import { Badge, MapBackground, Button, EmptyState, Freshness, PageHeading, Price, Table } from '$lib/ui';
 
   let { data, params } = $props();
 
@@ -39,8 +39,9 @@
   <title>{m.market_routes_title()} · {m.common_app_name()}</title>
 </svelte:head>
 
-<main class="flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-gold">{m.market_routes_title()}</h1>
+<main class="relative isolate flex flex-col gap-4">
+  <MapBackground />
+  <PageHeading title={m.market_routes_title()} />
 
   <form method="GET" onsubmit={omitEmpty} class="flex flex-wrap items-end gap-3">
     <label class="flex flex-col gap-1 text-sm text-mist">
@@ -63,7 +64,7 @@
       </select>
     </label>
     <label class="flex min-h-11 items-center gap-2 text-sm text-mist">
-      <input type="checkbox" name="premium" value="1" checked={data.view.premium} />
+      <input type="checkbox" name="premium" value="1" checked={data.view.premium} class="size-8" />
       {m.market_routes_premium()}
     </label>
     <Button type="submit">{m.market_routes_submit()}</Button>
@@ -90,7 +91,7 @@
             </tr>
           {/snippet}
           {#each data.rows as row (row.itemId)}
-            <tr data-testid="routes-row" class={row.stale ? 'text-mist opacity-70' : ''}>
+            <tr data-testid="routes-row" class={row.stale ? 'text-mist' : ''}>
               <td class="p-2">{row.name}</td>
               <td class="p-2">{city(row.buyCity)} <Price value={row.buyPrice} locale={lang} /></td>
               <td class="p-2">{city(row.sellCity)} <Price value={row.sellPrice} locale={lang} /></td>

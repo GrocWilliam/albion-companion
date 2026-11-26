@@ -23,7 +23,7 @@ An adventurer's war room: iron and stone surfaces, parchment scrolls, torch-gold
 | crimson | Loss, errors | #E5645F |
 | mist | Secondary text, links | #8FA6BF |
 
-Every text/background pair used must pass WCAG AA (4.5:1 normal text, 3:1 large text); a unit test checks the pairs listed in `src/lib/ui/contrast-pairs.ts`.
+Every text/background pair used must pass WCAG AA (4.5:1 normal text, 3:1 large text); `src/lib/ui/contrast-pairs.ts` is the registry of approved pairs, and `src/lib/ui/contrast-usage.test.ts` extracts every pair the sources use (`extractColorPairs` of `color-pairs.ts`, text opacity blended over the background) and fails on a pair that is not listed or below AA.
 
 - Type: Cinzel (display, headings) and Inter (body, data, `font-variant-numeric: tabular-nums` for prices), both OFL, self-hosted through `@fontsource/cinzel` and `@fontsource-variable/inter`, bundled by Vite. Scale: 12, 14, 16, 20, 24, 32 px.
 - Spacing: Tailwind default 4 px scale. Radius: 2 px (iron), 6 px (cards).
@@ -55,9 +55,14 @@ Armory links to `/<lang>/builds`, Trade Routes to `/<lang>/market`, Forge to `/<
 
 Button (primary gold, secondary iron, ghost), Card (iron, parchment "scroll" variant), Badge (tier, quality, stale, fresh), ItemSlot (rune-framed socket with icon), Table (sortable, sticky header, keyboard focusable headers), Divider (ornamental SVG), EmptyState, Freshness ("12 min ago", stale variant faded "fog" with icon), Price (silver with locale separators). Armory: BuildSlot (slot socket, a link or disabled), SlotSearch (GET form + result links), BuildSheet (parchment sheet: item power, stats by theme, cost in a city). LineChart (our own SVG, never a chart library; pure helpers in `chart.ts`: one path per visible series, time and value axis ticks, optional volume bars under the lines on the same time axis, a legend whose buttons toggle series in local state, and an `sr-only` table listing every point; all labels and formatters are props). Custom CSS limited to `@font-face`.
 
+PageHeading (the page title, an h1 with the ornamental divider and corner flourishes; every page uses it). Ornaments in `src/lib/ui/ornaments/` (Flourish, Corner, MapBackground): original inline SVG, CC0, `aria-hidden`; Card's scroll variant carries the corners; `/market/routes` has a faint hand-drawn map background.
+
 ## Screen states
 
 Every data screen has: loading (skeleton), empty (EmptyState with a themed line), error (crimson panel with the translated error code), success. Stale data: faded with an icon and its age.
+
+- `/market`: database error → crimson panel `market-error` (status 200); no result → `market-empty`.
+- `/builds/compare` with no `ids` parameter → EmptyState `compare-empty` with a link to `/<lang>/builds`; a wrong number of ids, a malformed id or an unknown slug → `compare-error`.
 
 ## Rules
 
@@ -67,6 +72,8 @@ Every data screen has: loading (skeleton), empty (EmptyState with a themed line)
 - Keyboard: all controls reachable; visible ember focus ring; touch targets ≥ 44 px.
 - No hard-coded UI string: every text is a Paraglide message with a flat key namespaced by prefix: `common_`, `market_`, `craft_`, `builds_`, game terms `glossary_` (e.g. `common_nav_armory`, `glossary_category_<id>`).
 - `data-testid` naming: kebab-case `<page>-<element>` (e.g. `market-search-input`, `header-lang-switch`).
+- Reduced motion: every `transition-*`/`animate-*` utility has a `motion-reduce:` counterpart, so nothing moves under `prefers-reduced-motion: reduce`.
+- Popups that are not a native `<select>` (the Armory slot search) close on Escape and return focus to the control that opened them.
 
 ## Forge (craft calculator)
 
@@ -77,7 +84,7 @@ Query parameters (all optional):
 - `item`: the item to craft, by id or by name text.
 - `batches` (default 1): number of crafts in the run.
 - `craftCity` (default Bridgewatch, the first crafting city): where the item is crafted; its crafting bonus and station follow it.
-- `buyCity`, `sellCity` (default `craftCity`): where resources are bought and where the output is sold.
+- `buyCity`, `sellCity` (default `craftCity`): where resources are bought and where the output is sold. The form's selects start on a "Same as crafting city" option with an empty value, left out of the URL.
 - `focus=1`: spend focus points on the craft.
 - `premium=1`: premium account bonus on.
 - `buy=instant|order`, `sell=instant|order` (default `instant`): buy resources from sell orders, or sell the output into buy orders, instantly; `order` uses the other side of the book.
@@ -139,3 +146,4 @@ Every later UI story uses these `data-testid` values.
 - Forge: `craft-item-input`, `craft-batches`, `craft-city-select`, `craft-buy-city-select`, `craft-sell-city-select`, `craft-focus`, `craft-premium`, `craft-result`, `craft-profit`, `craft-margin`, `craft-stale-banner`, `craft-warning`, `craft-tree`, `craft-tree-toggle`, `craft-shopping-list`, `craft-constants-version`, `craft-item-option`, `craft-error`
 - Ranking: `ranking-category-select`, `ranking-city-select`, `ranking-sort-select`, `ranking-table`, `ranking-row`, `ranking-empty`
 - Errors: `error-page`, `error-status`
+- States: `market-error`, `compare-empty`

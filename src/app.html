@@ -1,11 +1,14 @@
 <!doctype html>
-<html lang="%paraglide.lang%" class="[color-scheme:dark]">
+<html lang="%paraglide.lang%" class="[color-scheme:dark] scroll-pt-[calc(100vh-4rem)]">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     %sveltekit.head%
   </head>
-  <body data-sveltekit-preload-data="hover" class="bg-ink font-sans text-parchment">
+  <body
+    data-sveltekit-preload-data="hover"
+    class="bg-ink font-sans text-parchment [&_:is(a,button,input,select,summary)]:focus-visible:outline-2 [&_:is(a,button,input,select,summary)]:focus-visible:outline-offset-2 [&_:is(a,button,input,select,summary)]:focus-visible:outline-ember"
+  >
     <div style="display: contents">%sveltekit.body%</div>
   </body>
 </html>

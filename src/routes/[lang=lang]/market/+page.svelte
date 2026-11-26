@@ -2,7 +2,7 @@
   import { m } from '$lib/paraglide/messages';
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
-  import { Badge, Button, Card, EmptyState, ItemSlot, Table } from '$lib/ui';
+  import { Badge, Button, Card, EmptyState, ItemSlot, PageHeading, Table } from '$lib/ui';
 
   let { data, params, form } = $props();
 
@@ -47,7 +47,7 @@
 
 <main class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="font-display text-2xl text-gold">{m.common_nav_market()}</h1>
+    <PageHeading title={m.common_nav_market()} />
     <!-- eslint-disable svelte/no-navigation-without-resolve -- locale-prefixed path, no base path -->
     <a
       href="/{params.lang}/market/gold"
@@ -107,7 +107,11 @@
 
   <p data-testid="market-result-count" class="text-sm text-mist">{m.market_result_count({ count: data.total })}</p>
 
-  {#if data.items.length === 0}
+  {#if data.failed}
+    <div role="alert" data-testid="market-error" class="rounded-[2px] border border-crimson bg-iron p-4 text-crimson">
+      {m.market_error_database()}
+    </div>
+  {:else if data.items.length === 0}
     <EmptyState data-testid="market-empty" message={m.market_empty()} />
   {:else}
     <div data-testid="market-results">
@@ -123,14 +127,20 @@
         {/snippet}
         {#each data.items as item (item.id)}
           <tr data-testid="market-result-row">
-            <td class="p-2"><ItemSlot src={item.icon} alt="" size={32} /></td>
-            <td class="p-2">
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- locale-prefixed path, no base path -->
-              <a href="/{params.lang}/market/{item.id}" class="text-mist hover:text-gold">{item.name}</a>
+            <td class="px-2 py-1"><ItemSlot src={item.icon} alt="" size={32} /></td>
+            <td class="px-2 py-1">
+              <!-- eslint-disable svelte/no-navigation-without-resolve -- locale-prefixed path, no base path -->
+              <a
+                href="/{params.lang}/market/{item.id}"
+                class="inline-flex min-h-11 items-center text-mist hover:text-gold"
+              >
+                {item.name}
+              </a>
+              <!-- eslint-enable svelte/no-navigation-without-resolve -->
             </td>
-            <td class="p-2"><Badge kind="tier" label={`T${item.tier}`} /></td>
-            <td class="p-2">{item.category ? label(item.category) : ''}</td>
-            <td class="p-2">
+            <td class="px-2 py-1"><Badge kind="tier" label={`T${item.tier}`} /></td>
+            <td class="px-2 py-1">{item.category ? label(item.category) : ''}</td>
+            <td class="px-2 py-1">
               <form method="POST" action={actionUrl('track')} use:enhance>
                 <input type="hidden" name="itemId" value={item.id} />
                 <Button
@@ -138,7 +148,9 @@
                   variant="secondary"
                   data-testid="market-track-button"
                   disabled={watched.has(item.id)}
-                  aria-label={m.market_track_label({ name: item.name })}
+                  aria-label={watched.has(item.id)
+                    ? m.market_tracked_label({ name: item.name })
+                    : m.market_track_label({ name: item.name })}
                 >
                   {watched.has(item.id) ? m.market_tracked() : m.market_track()}
                 </Button>
@@ -156,11 +168,17 @@
       {#if data.watchlist.length === 0}
         <EmptyState message={m.market_watchlist_empty()} />
       {:else}
-        <ul class="flex flex-col gap-2">
+        <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {#each data.watchlist as w (w.itemId)}
             <li data-testid="market-watchlist-row" class="flex flex-wrap items-center gap-3">
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- locale-prefixed path, no base path -->
-              <a href="/{params.lang}/market/{w.itemId}" class="text-mist hover:text-gold">{w.name}</a>
+              <!-- eslint-disable svelte/no-navigation-without-resolve -- locale-prefixed path, no base path -->
+              <a
+                href="/{params.lang}/market/{w.itemId}"
+                class="inline-flex min-h-11 items-center text-mist hover:text-gold"
+              >
+                {w.name}
+              </a>
+              <!-- eslint-enable svelte/no-navigation-without-resolve -->
               <Badge kind="quality" label={priorityLabels[w.priority as 'high' | 'normal' | 'low']()} />
               <form method="POST" action={actionUrl('untrack')} use:enhance class="ml-auto">
                 <input type="hidden" name="itemId" value={w.itemId} />

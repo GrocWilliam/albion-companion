@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '$lib/paraglide/messages';
+  import { EmptyState, PageHeading } from '$lib/ui';
 
   let { data, params } = $props();
   const lang = $derived(params.lang === 'fr' ? 'fr' : 'en');
@@ -21,12 +22,23 @@
 </svelte:head>
 
 <main class="flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-gold">{m.builds_compare_title()}</h1>
+  <PageHeading title={m.builds_compare_title()} />
   {#if data.error === 'database_error'}
     <div role="alert" data-testid="builds-error" class="rounded-[2px] border border-crimson bg-iron p-4 text-crimson">
       <p class="font-display">{m.builds_error_title()}</p>
       <p>{m.builds_error_database_error()}</p>
     </div>
+  {:else if data.error === 'empty'}
+    <EmptyState data-testid="compare-empty" message={m.builds_compare_empty()}>
+      <!-- eslint-disable svelte/no-navigation-without-resolve -- locale-prefixed link, no base path -->
+      <a
+        href="/{lang}/builds"
+        class="text-mist underline hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+      >
+        {m.builds_compare_empty_link()}
+      </a>
+      <!-- eslint-enable svelte/no-navigation-without-resolve -->
+    </EmptyState>
   {:else if data.error}
     <div role="alert" data-testid="compare-error" class="rounded-[2px] border border-crimson bg-iron p-4 text-crimson">
       {data.error === 'count' ? m.builds_compare_count() : m.builds_compare_not_found()}
@@ -39,8 +51,14 @@
             <th scope="col" class="p-2"><span class="sr-only">{m.builds_compare_stat()}</span></th>
             {#each data.columns as col, i (col.slug)}
               <th scope="col" data-testid="compare-column" class="p-2 align-top">
-                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- locale-prefixed link, no base path -->
-                <a href="/{lang}/builds/{col.slug}" class="font-display text-gold underline">{col.name}</a>
+                <!-- eslint-disable svelte/no-navigation-without-resolve -- locale-prefixed link, no base path -->
+                <a
+                  href="/{lang}/builds/{col.slug}"
+                  class="font-display text-gold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+                >
+                  {col.name}
+                </a>
+                <!-- eslint-enable svelte/no-navigation-without-resolve -->
                 {#if i === data.ref}
                   <span class="ml-1 rounded-[2px] border border-gold px-1 text-sm text-gold">
                     {m.builds_compare_reference()}

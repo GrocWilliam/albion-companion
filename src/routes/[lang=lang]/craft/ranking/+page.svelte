@@ -1,7 +1,7 @@
 <script lang="ts">
   import { m } from '$lib/paraglide/messages';
   import { page } from '$app/state';
-  import { Badge, Button, Card, EmptyState, Table } from '$lib/ui';
+  import { Badge, Button, Card, EmptyState, PageHeading, Table } from '$lib/ui';
 
   let { data, params } = $props();
   const lang = $derived(params.lang === 'fr' ? 'fr' : 'en');
@@ -94,7 +94,7 @@
 {/snippet}
 
 <main class="flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-gold">{m.craft_ranking_title()}</h1>
+  <PageHeading title={m.craft_ranking_title()} />
 
   <Card>
     <form method="GET" onsubmit={omitEmpty} class="flex flex-wrap items-end gap-3">
@@ -122,11 +122,11 @@
         ['order', m.craft_ranking_strategy_order()],
       ])}
       <label class="flex min-h-11 items-center gap-2 text-parchment">
-        <input type="checkbox" name="focus" value="1" checked={f.focus} />
+        <input type="checkbox" name="focus" value="1" checked={f.focus} class="size-8" />
         {m.craft_ranking_focus_label()}
       </label>
       <label class="flex min-h-11 items-center gap-2 text-parchment">
-        <input type="checkbox" name="premium" value="1" checked={f.premium} />
+        <input type="checkbox" name="premium" value="1" checked={f.premium} class="size-8" />
         {m.craft_ranking_premium_label()}
       </label>
       <Button type="submit">{m.craft_ranking_submit()}</Button>

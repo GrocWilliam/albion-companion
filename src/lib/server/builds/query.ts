@@ -98,10 +98,11 @@ export function dropInvalidSlots(
 
 // ---- Compare page (/<lang>/builds/compare) ----
 
-export type CompareQuery = { ids: string[]; ref: number } | { error: 'count' };
+export type CompareQuery = { ids: string[]; ref: number } | { error: 'count' } | { empty: true };
 
 /** `ids` = 2–4 distinct-or-not slugs; `ref` must be one of them, else the first. */
 export function parseCompareQuery(params: URLSearchParams): CompareQuery {
+  if (!params.has('ids')) return { empty: true };
   const raw = params.get('ids') ?? '';
   const parts = raw === '' ? [] : raw.split(',');
   if (parts.length < 2 || parts.length > 4) return { error: 'count' };

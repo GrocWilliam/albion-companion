@@ -142,44 +142,46 @@
     {/each}
   </div>
 
-  <table class="sr-only">
-    <caption>{caption}</caption>
-    {#if pointTable}
-      <thead>
-        <tr>
-          <th scope="col">{timeHeader}</th>
-          <th scope="col">{pointTable.seriesHeader}</th>
-          <th scope="col">{pointTable.valueHeader}</th>
-          <th scope="col">{pointTable.volumeHeader}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each pointRows as r, i (i)}
+  <div class="sr-only">
+    <table>
+      <caption>{caption}</caption>
+      {#if pointTable}
+        <thead>
           <tr>
-            <th scope="row">{formatX(r.t)}</th>
-            <td>{r.label}</td>
-            <td>{r.v === null ? '' : formatY(r.v)}</td>
-            <td>{r.volume === null ? '' : fmtVolume(r.volume)}</td>
+            <th scope="col">{timeHeader}</th>
+            <th scope="col">{pointTable.seriesHeader}</th>
+            <th scope="col">{pointTable.valueHeader}</th>
+            <th scope="col">{pointTable.volumeHeader}</th>
           </tr>
-        {/each}
-      </tbody>
-    {:else}
-      <thead>
-        <tr>
-          <th scope="col">{timeHeader}</th>
-          {#each series as s (s.id)}<th scope="col">{s.label}</th>{/each}
-          {#if bars.length}<th scope="col">{volumeLabel}</th>{/if}
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as [t, r] (t)}
+        </thead>
+        <tbody>
+          {#each pointRows as r, i (i)}
+            <tr>
+              <th scope="row">{formatX(r.t)}</th>
+              <td>{r.label}</td>
+              <td>{r.v === null ? '' : formatY(r.v)}</td>
+              <td>{r.volume === null ? '' : fmtVolume(r.volume)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      {:else}
+        <thead>
           <tr>
-            <th scope="row">{formatX(t)}</th>
-            {#each r.values as v, i (i)}<td>{v === null ? '' : formatY(v)}</td>{/each}
-            {#if bars.length}<td>{r.volume === null ? '' : fmtVolume(r.volume)}</td>{/if}
+            <th scope="col">{timeHeader}</th>
+            {#each series as s (s.id)}<th scope="col">{s.label}</th>{/each}
+            {#if bars.length}<th scope="col">{volumeLabel}</th>{/if}
           </tr>
-        {/each}
-      </tbody>
-    {/if}
-  </table>
+        </thead>
+        <tbody>
+          {#each rows as [t, r] (t)}
+            <tr>
+              <th scope="row">{formatX(t)}</th>
+              {#each r.values as v, i (i)}<td>{v === null ? '' : formatY(v)}</td>{/each}
+              {#if bars.length}<td>{r.volume === null ? '' : fmtVolume(r.volume)}</td>{/if}
+            </tr>
+          {/each}
+        </tbody>
+      {/if}
+    </table>
+  </div>
 </figure>

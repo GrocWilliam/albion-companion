@@ -11,17 +11,17 @@
   };
   let { testid, label, itemName, icon, emptyText, href, active = false }: Props = $props();
   const frame =
-    'flex min-h-11 items-center gap-3 rounded-md border-2 border-double p-2 text-parchment transition-shadow motion-reduce:transition-none';
+    'min-w-0 flex-1 flex min-h-11 items-center gap-3 rounded-md border-2 border-double p-2 text-parchment transition-shadow motion-reduce:transition-none';
 </script>
 
 {#snippet body()}
   <span
-    class="flex size-14 shrink-0 items-center justify-center rounded-[2px] border-2 border-double border-gold/70 bg-ink"
+    class="flex size-10 shrink-0 items-center justify-center rounded-[2px] border-2 border-double border-gold/70 bg-ink"
   >
     {#if icon}
-      <img src={icon} alt="" width="48" height="48" loading="lazy" class="object-contain" />
+      <img src={icon} alt="" width="32" height="32" loading="lazy" class="object-contain" />
     {:else}
-      <svg class="size-8 text-gold/50" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+      <svg class="size-6 text-gold/80" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="M16 3 28 16 16 29 4 16Z" />
         <path d="M16 10V22M10 16H22" />
       </svg>

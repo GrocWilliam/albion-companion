@@ -74,7 +74,7 @@ check "2: layout line tests/support/ (app and browser helpers for e2e)" \
 check "2: layout line tests/e2e/ (Playwright e2e)" \
   same_line "$ARCH" 'tests/e2e/' 'Playwright e2e (playwright-core from $PLAYWRIGHT_DIR)'
 check "2: layout line tests/acceptance/support/ (shared acceptance helpers)" \
-  same_line "$ARCH" 'tests/acceptance/support/' 'shared acceptance helpers (not frozen)'
+  same_line "$ARCH" 'tests/acceptance/support/' 'shared acceptance helpers (not frozen; may re-export tests/support)'
 check "2: layout line docs/dumps.md (dump fields the importer reads)" \
   same_line "$ARCH" 'docs/dumps.md' 'dump fields the importer reads'
 

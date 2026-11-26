@@ -12,6 +12,7 @@
     enchantment: number | null;
     results: Result[];
     closeHref: string;
+    onClose: () => void;
     labels: {
       text: string;
       tier: string;
@@ -22,11 +23,23 @@
       close: string;
     };
   };
-  let { title, action, hidden, q, tier, enchantment, results, closeHref, labels }: Props = $props();
+  let { title, action, hidden, q, tier, enchantment, results, closeHref, onClose, labels }: Props = $props();
 
   const field =
     'min-h-11 rounded-[2px] border border-parchment/30 bg-ink px-2 text-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
   const label = 'flex flex-col gap-1 text-sm text-mist';
+
+  let input: HTMLInputElement | undefined;
+  // Opening the search puts the focus in its text field.
+  $effect(() => {
+    input?.focus();
+  });
+
+  function onKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    onClose();
+  }
 
   // Empty fields are left out of the URL: disabled controls are not submitted.
   function omitEmpty(event: SubmitEvent) {
@@ -42,7 +55,14 @@
   }
 </script>
 
-<section data-testid="build-slot-search" class="flex flex-col gap-3 rounded-md border border-gold/40 bg-iron p-4">
+<!-- Escape closes the popup from any control inside -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<section
+  data-testid="build-slot-search"
+  role="search"
+  onkeydown={onKeydown}
+  class="flex flex-col gap-3 rounded-md border border-gold/40 bg-iron p-4"
+>
   <div class="flex items-center justify-between gap-2">
     <h2 class="font-display text-xl text-gold">{title}</h2>
     <!-- eslint-disable svelte/no-navigation-without-resolve -- locale-prefixed path built by the page -->
@@ -59,7 +79,7 @@
     {/each}
     <label class={label}>
       {labels.text}
-      <input type="search" name="pq" value={q} maxlength="100" class={field} />
+      <input bind:this={input} type="search" name="pq" value={q} maxlength="100" class={field} />
     </label>
     <label class={label}>
       {labels.tier}

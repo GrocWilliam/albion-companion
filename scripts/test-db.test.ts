@@ -3,7 +3,7 @@ import postgres from 'postgres';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { alive, freePort, removalsDone, removeLater, serverAccount, startTestDb } from './test-db';
+import { alive, freePort, removalsDone, removeLater, run, serverAccount, startTestDb, type TestDb } from './test-db';
 
 describe('alive', () => {
   const self = process.pid; // kill(pid, 0) succeeds for us, so only the stat reader decides
@@ -95,5 +95,40 @@ describe('serverAccount', () => {
     const file = 'root:x:0:0::/root:/bin/sh\nnobody:x:65534:65533::/:/bin/false\n';
     expect(serverAccount(0, '/tmp/x', passwd(file))).toEqual({ uid: 65534, gid: 65533, cwd: '/tmp/x' });
     expect(serverAccount(0, '/tmp/x', passwd(''))).toEqual({ uid: 65534, gid: 65534, cwd: '/tmp/x' });
+  });
+});
+
+describe('run', () => {
+  test('kills a command that outlives its timeout and rejects', async () => {
+    const t0 = Date.now();
+    await expect(run('sleep', ['5'], undefined, 100)).rejects.toThrow('timed out after 100 ms');
+    expect(Date.now() - t0).toBeLessThan(2000);
+  });
+
+  test('resolves a command that exits 0 within its timeout', async () => {
+    await run('true', [], undefined, 5000);
+  });
+});
+
+describe('startTestDb retries', () => {
+  const db: TestDb = { url: 'postgres://x', stop: async () => {} };
+
+  test('a failed attempt is retried', async () => {
+    let calls = 0;
+    const start = async () => {
+      calls++;
+      if (calls < 3) throw new Error(`attempt ${calls}`);
+      return db;
+    };
+    expect(await startTestDb(3, start)).toBe(db);
+    expect(calls).toBe(3);
+  });
+
+  test('the last error is thrown once every attempt failed', async () => {
+    let calls = 0;
+    const start = async (): Promise<TestDb> => {
+      throw new Error(`attempt ${++calls}`);
+    };
+    await expect(startTestDb(2, start)).rejects.toThrow('attempt 2');
   });
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { goto } from '$app/navigation';
   import { m } from '$lib/paraglide/messages';
   import { statLabel, themeLabel } from '$lib/buildLabels';
@@ -12,7 +13,7 @@
     type EditorState,
   } from '$lib/buildEditorUrl';
   import { SLOTS, type Slot } from '$lib/calc/buildFields';
-  import { BuildSheet, BuildSlot, SlotSearch } from '$lib/ui';
+  import { BuildSheet, BuildSlot, PageHeading, SlotSearch } from '$lib/ui';
 
   let { data, params, form } = $props();
   let typedName = $derived(data.state.name);
@@ -61,8 +62,16 @@
   // eslint-disable-next-line svelte/no-navigation-without-resolve -- locale-prefixed path, no base path
   const go = (s: EditorState) => void goto(editorHref(lang, s), { keepFocus: true, noScroll: true });
 
+  async function closeSearch() {
+    const slot = state.pick;
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- locale-prefixed path, no base path
+    await goto(editorHref(lang, withPick(state, null)), { keepFocus: true, noScroll: true });
+    await tick();
+    if (slot) document.querySelector<HTMLElement>(`[data-testid="build-slot-${slot}"]`)?.focus();
+  }
+
   const action = $derived(`/${lang}/builds/new`);
-  const closedState = $derived({ ...state, pick: null, pq: '', ptier: null, pench: null });
+  const closedState = $derived(withPick(state, null));
   const searchHidden = $derived(editorEntries({ ...state, pq: '', ptier: null, pench: null }));
   const nameHidden = $derived(editorEntries({ ...state, name: '' }));
 
@@ -107,43 +116,45 @@
 </svelte:head>
 
 <main class="flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-gold">{m.builds_editor_title()}</h1>
+  <PageHeading title={m.builds_editor_title()} />
 
-  <form method="GET" {action} class="flex flex-wrap items-end gap-3">
-    {#each nameHidden as [k, v], i (i)}
-      <input type="hidden" name={k} value={v} />
-    {/each}
-    <label class="flex flex-col gap-1 text-sm text-mist">
-      {m.builds_name_label()}
-      <input data-testid="build-name-input" name="name" bind:value={typedName} maxlength="60" class={field} />
-    </label>
-    <button
-      type="submit"
-      class="min-h-11 rounded-[2px] border border-parchment/30 bg-iron px-4 text-parchment hover:shadow-[0_0_12px_var(--color-ember)] focus-visible:outline-2 focus-visible:outline-ember"
-    >
-      {m.builds_name_apply()}
-    </button>
-  </form>
+  <div class="flex flex-wrap items-end gap-3">
+    <form method="GET" {action} class="flex flex-wrap items-end gap-3">
+      {#each nameHidden as [k, v], i (i)}
+        <input type="hidden" name={k} value={v} />
+      {/each}
+      <label class="flex flex-col gap-1 text-sm text-mist">
+        {m.builds_name_label()}
+        <input data-testid="build-name-input" name="name" bind:value={typedName} maxlength="60" class={field} />
+      </label>
+      <button
+        type="submit"
+        class="min-h-11 rounded-[2px] border border-parchment/30 bg-iron px-4 text-parchment hover:shadow-[0_0_12px_var(--color-ember)] focus-visible:outline-2 focus-visible:outline-ember"
+      >
+        {m.builds_name_apply()}
+      </button>
+    </form>
 
-  <form
-    method="POST"
-    action="?/save{saveQuery ? '&' + saveQuery : ''}"
-    data-testid="build-save"
-    class="flex flex-wrap items-center gap-3"
-  >
-    <input type="hidden" name="name" value={typedName} />
-    <button
-      type="submit"
-      class="min-h-11 rounded-[2px] bg-gold px-4 font-medium text-ink hover:shadow-[0_0_12px_var(--color-ember)] focus-visible:outline-2 focus-visible:outline-ember"
+    <form
+      method="POST"
+      action="?/save{saveQuery ? '&' + saveQuery : ''}"
+      data-testid="build-save"
+      class="flex flex-wrap items-center gap-3"
     >
-      {m.builds_save_submit()}
-    </button>
-    {#if form?.code}
-      <p role="alert" data-testid="build-save-error" class="text-crimson">
-        {saveErrors[form.code]?.() ?? form.code}
-      </p>
-    {/if}
-  </form>
+      <input type="hidden" name="name" value={typedName} />
+      <button
+        type="submit"
+        class="min-h-11 rounded-[2px] bg-gold px-4 font-medium text-ink hover:shadow-[0_0_12px_var(--color-ember)] focus-visible:outline-2 focus-visible:outline-ember"
+      >
+        {m.builds_save_submit()}
+      </button>
+      {#if form?.code}
+        <p role="alert" data-testid="build-save-error" class="text-crimson">
+          {saveErrors[form.code]?.() ?? form.code}
+        </p>
+      {/if}
+    </form>
+  </div>
 
   {#if data.error}
     <div role="alert" data-testid="builds-error" class="rounded-[2px] border border-crimson bg-iron p-4 text-crimson">
@@ -152,43 +163,45 @@
     </div>
   {/if}
 
-  <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+  <div class="flex flex-col gap-4">
     <section
       aria-label={m.builds_slots_title()}
       class="flex flex-col gap-3 rounded-md border border-parchment/10 bg-ink p-3"
     >
       <h2 class="font-display text-xl text-gold">{m.builds_slots_title()}</h2>
-      <ul class="grid gap-3 sm:grid-cols-2">
+      <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {#each SLOTS as slot (slot)}
           {@const filled = state.slots[slot]}
           {@const disabled = slot === 'offhand' && offhandDisabled}
           <li class="flex flex-col gap-1">
-            <BuildSlot
-              testid="build-slot-{slot}"
-              label={slotLabels[slot]()}
-              itemName={filled ? nameOf(filled.itemId) : null}
-              icon={filled ? icon(filled.itemId) : null}
-              emptyText={m.builds_slot_empty()}
-              href={disabled ? null : editorHref(lang, withPick(state, slot))}
-              active={state.pick === slot}
-            />
+            <div class="flex items-start gap-2">
+              <BuildSlot
+                testid="build-slot-{slot}"
+                label={slotLabels[slot]()}
+                itemName={filled ? nameOf(filled.itemId) : null}
+                icon={filled ? icon(filled.itemId) : null}
+                emptyText={m.builds_slot_empty()}
+                href={disabled ? null : editorHref(lang, withPick(state, slot))}
+                active={state.pick === slot}
+              />
+              {#if filled}
+                <label class="shrink-0">
+                  <span class="sr-only">{m.builds_quality_label()}</span>
+                  <select
+                    data-testid="build-quality-select"
+                    class={field}
+                    value={String(filled.quality)}
+                    onchange={(e) => go(withQuality(state, slot, Number((e.currentTarget as HTMLSelectElement).value)))}
+                  >
+                    {#each qualities as [q, text] (q)}
+                      <option value={String(q)} selected={q === filled.quality}>{text()}</option>
+                    {/each}
+                  </select>
+                </label>
+              {/if}
+            </div>
             {#if disabled}
               <p data-testid="build-offhand-note" class="text-sm text-mist">{m.builds_offhand_disabled()}</p>
-            {/if}
-            {#if filled}
-              <label class="flex items-center gap-2 text-sm text-mist">
-                {m.builds_quality_label()}
-                <select
-                  data-testid="build-quality-select"
-                  class={field}
-                  value={String(filled.quality)}
-                  onchange={(e) => go(withQuality(state, slot, Number((e.currentTarget as HTMLSelectElement).value)))}
-                >
-                  {#each qualities as [q, text] (q)}
-                    <option value={String(q)} selected={q === filled.quality}>{text()}</option>
-                  {/each}
-                </select>
-              </label>
             {/if}
           </li>
         {/each}
@@ -206,6 +219,7 @@
           enchantment={state.pench}
           {results}
           closeHref={editorHref(lang, closedState)}
+          onClose={closeSearch}
           labels={{
             text: m.builds_search_text(),
             tier: m.builds_search_tier(),

@@ -16,3 +16,20 @@ export function contrastRatio(fg: string, bg: string): number {
   const b = luminance(bg);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
+
+/** The colour `fg` at opacity `alpha` (0 to 1) painted over the opaque `bg`, as #RRGGBB (channels rounded). */
+export function blend(fg: string, bg: string, alpha: number): string {
+  const rgb = (hex: string) => {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const b = rgb(bg);
+  return (
+    '#' +
+    rgb(fg)
+      .map((c, i) => Math.round(c * alpha + b[i] * (1 - alpha)))
+      .map((c) => c.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  );
+}

@@ -3,7 +3,7 @@
   import { m } from '$lib/paraglide/messages';
   import { ageOf } from '$lib/age';
   import { getRecent } from '$lib/recent';
-  import { Card, EmptyState, Freshness, ItemSlot } from '$lib/ui';
+  import { Card, EmptyState, Freshness, ItemSlot, PageHeading } from '$lib/ui';
 
   let { data, params } = $props();
 
@@ -39,7 +39,7 @@
 
 <section class="flex flex-col gap-6 py-6">
   <div class="flex flex-col gap-2">
-    <h1 class="font-display text-3xl text-gold">{m.common_app_name()}</h1>
+    <PageHeading title={m.common_app_name()} />
     <p>{m.common_home_tagline()}</p>
     <p data-testid="home-freshness"><Freshness label={freshness} stale={!data.lastImportAt} /></p>
   </div>

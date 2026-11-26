@@ -28,7 +28,7 @@ lint: paraglide
 	$(BIN)/svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
 
 unit: paraglide
-	bun test --timeout 60000 src importer scripts eslint
+	bun test --timeout 180000 src importer scripts eslint tests/support
 
 # Go steps run only when the collector module exists; go comes from PATH.
 go:
