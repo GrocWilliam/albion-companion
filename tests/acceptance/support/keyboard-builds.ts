@@ -62,9 +62,13 @@ export const waitPath = (page: P, test: (p: string) => boolean) =>
   page.waitForURL((u: URL) => test(decodeURIComponent(u.pathname + u.search)));
 
 export const searchShown = (page: P) => page.getByTestId('build-slot-search').count().then((n: number) => n > 0);
-export const waitSearchGone = (page: P) => page.getByTestId('build-slot-search').waitFor({ state: 'detached' });
-export const waitSearchShown = (page: P) => page.getByTestId('build-slot-search').waitFor();
-export const waitResults = (page: P) => page.getByTestId('build-search-result').first().waitFor();
+// 20 s, not the 5 s page default: on a loaded CI box the client-side navigation after Enter took over 5 s (CLAUDE.md
+// pitfall: e2e actions need a generous timeout). The waits still fail, just later.
+const SLOW_WAIT = { timeout: 20000 };
+export const waitSearchGone = (page: P) =>
+  page.getByTestId('build-slot-search').waitFor({ state: 'detached', ...SLOW_WAIT });
+export const waitSearchShown = (page: P) => page.getByTestId('build-slot-search').waitFor(SLOW_WAIT);
+export const waitResults = (page: P) => page.getByTestId('build-search-result').first().waitFor(SLOW_WAIT);
 
 /** data-testid of the focused element ('' if none). */
 export const focusedTestId = (page: P): Promise<string> =>

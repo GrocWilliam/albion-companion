@@ -35,3 +35,5 @@ export const architecture = doc('docs/architecture.md');
 export const uiDoc = doc('docs/ui.md');
 export const claudeMd = doc('CLAUDE.md');
 export const operations = doc('docs/operations.md');
+export const railway = doc('docs/railway.md');
+export const readme = doc('README.md');
