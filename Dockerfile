@@ -56,6 +56,5 @@ ENV NODE_ENV=production \
   START_POSTGRES=1 \
   COLLECTOR_ENABLED=1 \
   PGDATA=/var/lib/postgresql/data
-VOLUME /var/lib/postgresql/data
 EXPOSE 8080
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
